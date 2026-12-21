@@ -61,7 +61,7 @@ After a submission the kiosk returns home in 8 s, and after 45 s of inactivity �
 |---|---|
 | Направления | ID · Название (узб.) · Название (рус.) · Цвет · Порядок |
 | Сотрудники | ID · Тип (Врач/Медсестра) · ID направления · Направление · ФИО (узб.) · ФИО (рус.) · Должность (узб.) · Должность (рус.) · Фото (link) · ID фото · Показывать в киоске (Да/Нет) · Дата добавления |
-| Отзывы | ID · Дата · Язык · Раздел (Врачи/Медсёстры/Клиника) · ID сотрудника · Сотрудник · Направление · Тема · Оценка 1–5 · Причины (`a \| b`) · Комментарий |
+| Отзывы | ID · Дата · Язык · Раздел (Врачи/Медсёстры/Клиника) · ID сотрудника · Сотрудник · Направление · Тема · Оценка 1–5 · Звёзды (★★★★☆) · Причины (`a \| b`) · Комментарий |
 
 Columns are read by position: headers can be renamed, but don't reorder or insert columns.
 Settings live in Script properties: `adminPassword`, `clinicName`, `returnSeconds`, `idleSeconds`, `photoFolderId`.

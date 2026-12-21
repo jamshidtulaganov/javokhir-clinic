@@ -4,7 +4,7 @@
  * The Google Sheet this script is bound to is the database (headers in Russian):
  *   Направления  ID | Название (узб.) | Название (рус.) | Цвет | Порядок
  *   Сотрудники   ID | Тип | ID направления | Направление | ФИО (узб.) | ФИО (рус.) | Должность (узб.) | Должность (рус.) | Фото | ID фото | Показывать в киоске | Дата добавления
- *   Отзывы       ID | Дата | Язык | Раздел | ID сотрудника | Сотрудник | Направление | Тема | Оценка | Причины | Комментарий
+ *   Отзывы       ID | Дата | Язык | Раздел | ID сотрудника | Сотрудник | Направление | Тема | Оценка | Звёзды | Причины | Комментарий
  * Settings (admin password, clinic name, timers) live in Script Properties, not in a sheet:
  *   Apps Script → ⚙ Project Settings → Script properties.
  * Staff photos are saved to a Google Drive folder ("Clinic feedback photos").
@@ -17,18 +17,18 @@
 var SHEETS = {
   directions: {
     name: "Направления", old: "Directions",
-    cols: [["id", "ID"], ["uz", "Название (узб.)"], ["ru", "Название (рус.)"], ["color", "Цвет"], ["order", "Порядок"]]
+    cols: [["id", "ID", 120], ["uz", "Название (узб.)", 200], ["ru", "Название (рус.)", 200], ["color", "Цвет", 90], ["order", "Порядок", 80]]
   },
   staff: {
     name: "Сотрудники", old: "Staff",
-    cols: [["id", "ID"], ["type", "Тип"], ["dir", "ID направления"], ["dirName", "Направление"], ["uz", "ФИО (узб.)"], ["ru", "ФИО (рус.)"],
-      ["roleUz", "Должность (узб.)"], ["roleRu", "Должность (рус.)"], ["photoUrl", "Фото"], ["photoId", "ID фото"],
-      ["visible", "Показывать в киоске"], ["createdAt", "Дата добавления"]]
+    cols: [["id", "ID", 100], ["type", "Тип", 100], ["dir", "ID направления", 120], ["dirName", "Направление", 170], ["uz", "ФИО (узб.)", 200], ["ru", "ФИО (рус.)", 200],
+      ["roleUz", "Должность (узб.)", 170], ["roleRu", "Должность (рус.)", 170], ["photoUrl", "Фото", 220], ["photoId", "ID фото", 120],
+      ["visible", "Показывать в киоске", 150], ["createdAt", "Дата добавления", 150]]
   },
   feedback: {
     name: "Отзывы", old: "Feedback",
-    cols: [["id", "ID"], ["createdAt", "Дата"], ["lang", "Язык"], ["category", "Раздел"], ["staffId", "ID сотрудника"], ["staffName", "Сотрудник"],
-      ["direction", "Направление"], ["topic", "Тема"], ["rating", "Оценка"], ["reasons", "Причины"], ["comment", "Комментарий"]]
+    cols: [["id", "ID", 90], ["createdAt", "Дата", 140], ["lang", "Язык", 100], ["category", "Раздел", 100], ["staffId", "ID сотрудника", 110], ["staffName", "Сотрудник", 200],
+      ["direction", "Направление", 160], ["topic", "Тема", 160], ["rating", "Оценка", 80], ["stars", "Звёзды", 110], ["reasons", "Причины", 320], ["comment", "Комментарий", 420]]
   }
 };
 
@@ -86,10 +86,12 @@ function setup() {
     var old = ss.getSheetByName(def.old);
     if (!sh && old) { old.setName(def.name); sh = old; migrateOldColumns(key, sh); }
     if (!sh) sh = ss.insertSheet(def.name);
+    if (key === "feedback") addStarsColumn(sh);
     var headers = def.cols.map(function (c) { return c[1]; });
     sh.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight("bold").setBackground("#E3F1E8");
     sh.setFrozenRows(1);
     if (key === "staff") refreshStaffDirectionNames();
+    formatSheet(key, sh);
   });
 
   if (rows("directions").length === 0) {
@@ -122,7 +124,7 @@ function migrateOldColumns(key, sh) {
     if (key === "feedback") {
       return toRow("feedback", { id: get(r, "id"), createdAt: asDate(get(r, "createdAt")), lang: LANG_RU[get(r, "lang")] || get(r, "lang"),
         category: CATEGORY_RU[get(r, "category")] || get(r, "category"), staffId: get(r, "staffId"), staffName: get(r, "staffName"),
-        direction: get(r, "direction"), topic: get(r, "topic"), rating: get(r, "rating"), reasons: get(r, "reasons"), comment: get(r, "comment") });
+        direction: get(r, "direction"), topic: get(r, "topic"), rating: get(r, "rating"), stars: starsText(get(r, "rating")), reasons: get(r, "reasons"), comment: get(r, "comment") });
     }
     return toRow(key, { id: get(r, "id"), uz: get(r, "uz"), ru: get(r, "ru"), color: get(r, "color"), order: get(r, "order") });
   });
@@ -192,7 +194,7 @@ function submitFeedback(body) {
     appendRecord("feedback", {
       id: Utilities.getUuid(), createdAt: new Date(), lang: LANG_RU[f.lang] || clip(f.lang, 4),
       category: CATEGORY_RU[category], staffId: person ? person.id : "", staffName: person ? person.uz : "",
-      direction: dirName, topic: clip(f.topic, 80), rating: rating,
+      direction: dirName, topic: clip(f.topic, 80), rating: rating, stars: starsText(rating),
       reasons: (Array.isArray(f.reasons) ? f.reasons : []).map(function (r) { return clip(r, 80); }).join(" | "),
       comment: clip(f.comment, 1000)
     });
@@ -450,6 +452,42 @@ function savePhoto(dataUrl, name) {
   var file = photoFolder().createFile(blob);
   file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
   return { id: file.getId(), url: "https://lh3.googleusercontent.com/d/" + file.getId() + "=w800" };
+}
+
+/** "★★★★☆" for a 1–5 rating. */
+function starsText(r) { var n = Math.max(0, Math.min(5, Math.round(Number(r) || 0))); return n ? new Array(n + 1).join("★") + new Array(6 - n).join("☆") : ""; }
+
+/** Older Отзывы sheets had no "Звёзды" column: insert it after "Оценка" and fill it in. */
+function addStarsColumn(sh) {
+  var ratingCol = 9; // I
+  if (sh.getLastColumn() < ratingCol + 1) return;
+  var next = String(sh.getRange(1, ratingCol + 1).getValue());
+  if (next === "Звёзды") return;
+  if (next !== "Причины") return; // unknown layout: leave it alone
+  sh.insertColumnAfter(ratingCol);
+  if (sh.getLastRow() > 1) {
+    var n = sh.getLastRow() - 1;
+    var ratings = sh.getRange(2, ratingCol, n, 1).getValues();
+    sh.getRange(2, ratingCol + 1, n, 1).setValues(ratings.map(function (r) { return [starsText(r[0])]; }));
+  }
+}
+
+/** Column widths, wrapping and formats so the sheet is easy to read. Runs from setup. */
+function formatSheet(key, sh) {
+  var cols = SHEETS[key].cols;
+  cols.forEach(function (c, i) { if (c[2]) sh.setColumnWidth(i + 1, c[2]); });
+  var rowsN = Math.max(sh.getMaxRows() - 1, 1);
+  var all = sh.getRange(2, 1, rowsN, cols.length);
+  all.setVerticalAlignment("top").setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
+  var col = function (k) { for (var i = 0; i < cols.length; i++) if (cols[i][0] === k) return i + 1; return 0; };
+  ["reasons", "comment", "topic", "staffName", "uz", "ru", "roleUz", "roleRu", "dirName", "direction"].forEach(function (k) {
+    var c = col(k); if (c) sh.getRange(2, c, rowsN, 1).setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
+  });
+  if (col("createdAt")) sh.getRange(2, col("createdAt"), rowsN, 1).setNumberFormat(key === "feedback" ? "dd.MM.yyyy HH:mm" : "dd.MM.yyyy");
+  if (col("rating")) sh.getRange(2, col("rating"), rowsN, 1).setHorizontalAlignment("center");
+  if (col("stars")) sh.getRange(2, col("stars"), rowsN, 1).setFontColor("#E8A100").setFontSize(12);
+  sh.getRange(1, 1, 1, cols.length).setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP).setVerticalAlignment("middle");
+  sh.setRowHeight(1, 34);
 }
 
 function invert(o) { var r = {}; Object.keys(o).forEach(function (k) { r[o[k]] = k; }); return r; }
