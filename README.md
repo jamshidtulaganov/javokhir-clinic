@@ -36,10 +36,21 @@ Without the Google setup the site runs in **demo mode** (data stays in that brow
 
 Every push to `main` redeploys automatically.
 
-## 3. Kiosk tablet
+## 3. Kiosk tablet / terminal
 
-Open the site in Chrome on the tablet → menu → **Add to Home screen**, open it full-screen.
-It returns to the home screen after a submission (8 s) and after inactivity (45 s) — both editable in Sozlamalar.
+The kiosk is built for clinic tablets and floor-stand terminals, in **portrait or landscape**
+(tested at 768×1024, 800×1280, 1080×1920, 1024×768, 1280×800). It never scrolls the page, uses large touch targets,
+blocks pinch-zoom and long-press menus, and goes full screen on the first tap.
+
+**Android tablet / terminal (recommended)**
+1. Open `https://<your-site>.netlify.app` in Chrome → ⋮ → **Add to Home screen / Install app**. It opens full screen, without the address bar.
+2. Lock the device to this app: Settings → Security → **App pinning** (Screen pinning), open the app, pin it.
+   For a dedicated terminal, a kiosk browser such as *Fully Kiosk Browser* (start URL = your site) also works and can auto-start on boot.
+3. Turn off auto-sleep (Display → Screen timeout → max) and keep the device on its charger.
+
+**iPad**: Safari → Share → **Add to Home Screen**, then Settings → Accessibility → **Guided Access** to lock it.
+
+After a submission the kiosk returns home in 8 s, and after 45 s of inactivity — both editable in Sozlamalar.
 
 ---
 

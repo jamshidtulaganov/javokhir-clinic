@@ -1,5 +1,5 @@
 // Demo backend kept in localStorage. Mirrors apps-script/Code.gs actions.
-const KEY = "cf-demo-db-v1";
+const KEY = "cf-demo-db-v2";
 
 const seedDirections = [
   ["terapiya", "Terapiya", "Терапия", "#028038"],
@@ -54,7 +54,7 @@ function load() {
     if (db && db.staff) return db;
   } catch {}
   const db = {
-    settings: { adminPassword: "admin123", clinicName: "Javohir Clinic", returnSeconds: 8, idleSeconds: 45 },
+    settings: { adminPassword: "admin123", clinicName: "Javohir Medical Center", returnSeconds: 8, idleSeconds: 45 },
     directions: seedDirections,
     staff: seedStaff,
     feedback: seedFeedback(),

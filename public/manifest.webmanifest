@@ -1,0 +1,11 @@
+{
+  "name": "Javohir Medical Center — fikr-mulohaza",
+  "short_name": "Fikr kiosk",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#F3F7F6",
+  "theme_color": "#F3F7F6",
+  "icons": [{ "src": "/logo.png", "sizes": "150x150", "type": "image/png", "purpose": "any" }]
+}

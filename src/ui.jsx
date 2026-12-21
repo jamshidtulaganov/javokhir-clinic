@@ -82,6 +82,6 @@ export function Avatar({ person, size = 44, radius = 14, bg = "#E3F1E8", fg = "#
 export function Logo({ size = 44 }) {
   return (
     <img src="/logo.png" alt="" width={size} height={size}
-      style={{ flex: "none", display: "block", width: size, height: size, borderRadius: size * 0.32, objectFit: "cover", background: "#fff", boxShadow: "0 1px 2px rgba(16,49,47,0.10)" }} />
+      style={{ flex: "none", display: "block", width: size, height: size, borderRadius: "50%", objectFit: "cover", background: "#fff", boxShadow: "0 1px 3px rgba(16,49,47,0.18)" }} />
   );
 }

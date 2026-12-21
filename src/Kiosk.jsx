@@ -117,6 +117,16 @@ export default function Kiosk() {
     }
   };
 
+  // On tablets: go full screen on the first tap (browsers only allow it after a tap).
+  const touch = (e) => {
+    lastTouch.current = Date.now();
+    const d = document;
+    const standalone = matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches;
+    if (e.pointerType === "touch" && !standalone && !d.fullscreenElement && d.documentElement.requestFullscreen) {
+      d.documentElement.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
+    }
+  };
+
   const steps = { who: 1, rate: 2, reasons: 3 }[s.step] || 0;
   const catName = s.cat ? t.names[s.cat] : "";
   const tail = s.person ? name(s.person) : s.cat === "clinic" && s.topic !== null ? t.topics[s.topic] : "";
@@ -142,7 +152,7 @@ export default function Kiosk() {
   const reasons = s.rating >= 4 ? t.pos : t.neg;
 
   return (
-    <div className="kiosk" onPointerDown={() => (lastTouch.current = Date.now())}>
+    <div className="kiosk" onPointerDown={touch} onContextMenu={(e) => e.preventDefault()}>
       <div className="blob b1" aria-hidden="true" />
       <div className="blob b2" aria-hidden="true" />
 

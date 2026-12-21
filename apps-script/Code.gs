@@ -20,7 +20,7 @@ var SHEETS = {
 
 var DEFAULT_SETTINGS = {
   adminPassword: "admin123",
-  clinicName: "Javohir Clinic",
+  clinicName: "Javohir Medical Center",
   returnSeconds: "8",
   idleSeconds: "45",
   photoFolderId: ""
