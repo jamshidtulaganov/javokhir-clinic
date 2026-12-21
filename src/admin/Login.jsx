@@ -51,7 +51,7 @@ export default function Login({ onLogin }) {
           {busy ? "Tekshirilmoqda…" : "Kirish"} <Icon name="arrow" size={20} stroke={2.6} />
         </button>
         <p className="hint-box">
-          Parolni unutdingizmi? Google Sheets’dagi <b>Settings</b> varag‘ida <b>adminPassword</b> qatorini o‘zgartiring.
+          Parolni unutdingizmi? Apps Script → <b>Project Settings</b> → <b>Script properties</b> bo‘limida <b>adminPassword</b> qiymatini o‘zgartiring.
           {isDemo && <> Demo parol: <b>admin123</b></>}
         </p>
       </form>

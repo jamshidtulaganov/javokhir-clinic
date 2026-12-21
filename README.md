@@ -16,12 +16,13 @@ Without the Google setup the site runs in **demo mode** (data stays in that brow
 1. Create a new Google Sheet, e.g. **"Clinic feedback"**.
 2. In the Sheet: **Extensions → Apps Script**. Delete the sample code and paste all of [`apps-script/Code.gs`](apps-script/Code.gs). Save.
 3. In the function dropdown pick **`setup`** → **Run**. Allow the permissions (Sheets + Drive).
-   This creates the sheets `Settings`, `Directions`, `Staff`, `Feedback`, a Drive folder **"Clinic feedback photos"**, and the default password `admin123`.
+   This creates the sheets `Направления`, `Сотрудники`, `Отзывы` (Russian column headers), a Drive folder **"Clinic feedback photos"**, and the default password `admin123`.
+   Settings (password, clinic name, timers) are kept in **Apps Script → ⚙ Project Settings → Script properties**, not in a sheet.
 4. **Deploy → New deployment → ⚙ Select type: Web app**
    - Execute as: **Me**
    - Who has access: **Anyone**
    - **Deploy** → copy the **Web app URL** (ends with `/exec`).
-5. Change the admin password: in the admin panel → Sozlamalar → Admin paroli (or edit `adminPassword` in the `Settings` sheet).
+5. Change the admin password: in the admin panel → Sozlamalar → Admin paroli (or edit the `adminPassword` script property).
 
 > When you change `Code.gs` later: **Deploy → Manage deployments → ✏️ → Version: New version → Deploy** (the URL stays the same).
 
@@ -54,14 +55,22 @@ After a submission the kiosk returns home in 8 s, and after 45 s of inactivity �
 
 ---
 
-## Data model (Google Sheet)
+## Data model (Google Sheet, headers in Russian)
 
 | Sheet | Columns |
 |---|---|
-| Settings | key, value (`adminPassword`, `clinicName`, `returnSeconds`, `idleSeconds`, `photoFolderId`) |
-| Directions | id, uz, ru, color, order |
-| Staff | id, type (`doctor`/`nurse`), dir, uz, ru, roleUz, roleRu, photoUrl, photoId, visible, createdAt |
-| Feedback | id, createdAt, lang, category (`doctor`/`nurse`/`clinic`), staffId, staffName, direction, topic, rating 1–5, reasons (`a \| b`), comment |
+| Направления | ID · Название (узб.) · Название (рус.) · Цвет · Порядок |
+| Сотрудники | ID · Тип (Врач/Медсестра) · ID направления · Направление · ФИО (узб.) · ФИО (рус.) · Должность (узб.) · Должность (рус.) · Фото (link) · ID фото · Показывать в киоске (Да/Нет) · Дата добавления |
+| Отзывы | ID · Дата · Язык · Раздел (Врачи/Медсёстры/Клиника) · ID сотрудника · Сотрудник · Направление · Тема · Оценка 1–5 · Причины (`a \| b`) · Комментарий |
+
+Columns are read by position: headers can be renamed, but don't reorder or insert columns.
+Settings live in Script properties: `adminPassword`, `clinicName`, `returnSeconds`, `idleSeconds`, `photoFolderId`.
+
+## Where photos are stored
+
+Photos never go to Netlify. The admin's browser shrinks each photo to max 800 px JPEG (usually 50–150 KB) and sends it to Apps Script,
+which saves it in your Google Drive folder **"Clinic feedback photos"** (shared as "anyone with the link can view") and writes the link into `Сотрудники → Фото`.
+Replacing or deleting an employee moves the old photo to Drive's trash.
 
 Feedback reasons and topics are always saved in Uzbek, whatever language the patient used.
 Deleting an employee keeps their old feedback rows.
