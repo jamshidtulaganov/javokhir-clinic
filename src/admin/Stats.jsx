@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Avatar, Star } from "../ui.jsx";
+import { Avatar, Icon, Star } from "../ui.jsx";
 import { Kpi } from "./Staff.jsx";
 import { inPeriod } from "./Feedback.jsx";
 
@@ -89,6 +89,14 @@ export default function Stats({ data }) {
         <Kpi label="Past baholar (1–2)" value={s.n ? pct(s.low) : "—"} color="var(--red)" />
       </div>
 
+      {s.n === 0 ? (
+        <div className="card empty" style={{ padding: "56px 20px" }}>
+          <span className="empty-icon"><Icon name="chart" size={30} /></span>
+          <b>{data.feedback.length ? "Bu davrda fikr yo‘q" : "Statistika uchun hali fikr yo‘q"}</b>
+          <span className="muted">{data.feedback.length ? "Boshqa davrni tanlang." : "Bemorlar kioskda baho qoldirgach, grafiklar shu yerda paydo bo‘ladi."}</span>
+          {data.feedback.length > 0 && period !== "all" && <button className="btn btn-soft small" onClick={() => setPeriod("all")}>Hammasini ko‘rsatish</button>}
+        </div>
+      ) : (<>
       <div className="grid-cards">
         <section className="card pad">
           <div className="row" style={{ justifyContent: "space-between", alignItems: "baseline" }}>
@@ -170,6 +178,7 @@ export default function Stats({ data }) {
           ))}
         </div>
       </section>
+      </>)}
     </div>
   );
 }

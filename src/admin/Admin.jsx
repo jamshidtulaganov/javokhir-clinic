@@ -86,7 +86,7 @@ export default function Admin({ path }) {
         <div className="row" style={{ gap: 12, padding: "0 8px" }}>
           <Logo size={44} />
           <div className="stack" style={{ gap: 2 }}>
-            <b style={{ fontSize: 18 }}>{data?.settings.clinicName || "Klinika"}</b>
+            {data ? <b style={{ fontSize: 18 }}>{data.settings.clinicName}</b> : <span className="sk" style={{ width: 140, height: 18 }} />}
             <span className="muted" style={{ fontSize: 13, fontWeight: 700 }}>Admin panel</span>
           </div>
         </div>
@@ -116,7 +116,7 @@ export default function Admin({ path }) {
             {err} <button className="link" onClick={load}>Qayta urinish</button>
           </div>
         )}
-        {!data && !err && <p className="muted">Yuklanmoqda…</p>}
+        {!data && <AdminSkeleton />}
         {data && page === "/admin" && <Staff {...ctx} />}
         {data && page === "/admin/feedback" && <Feedback {...ctx} />}
         {data && page === "/admin/stats" && <Stats {...ctx} />}
@@ -131,6 +131,41 @@ export default function Admin({ path }) {
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+function AdminSkeleton() {
+  return (
+    <div className="page" aria-busy="true" aria-label="Yuklanmoqda">
+      <div className="page-head">
+        <div className="stack" style={{ gap: 10, flex: 1 }}>
+          <span className="sk" style={{ width: 220, height: 36 }} />
+          <span className="sk" style={{ width: "min(520px, 80%)", height: 18 }} />
+        </div>
+        <span className="sk" style={{ width: 170, height: 50, borderRadius: 16 }} />
+      </div>
+      <div className="kpis">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="card kpi">
+            <span className="sk" style={{ width: "55%", height: 14 }} />
+            <span className="sk" style={{ width: 64, height: 32, marginTop: 6 }} />
+          </div>
+        ))}
+      </div>
+      <div className="card" style={{ padding: "8px 20px" }}>
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <div key={i} className="row" style={{ gap: 14, padding: "14px 0", borderBottom: i < 5 ? "1px solid #EEF3F2" : 0 }}>
+            <span className="sk" style={{ width: 44, height: 44, borderRadius: 14, flex: "none" }} />
+            <span className="stack" style={{ gap: 8, flex: 1 }}>
+              <span className="sk" style={{ width: "30%", height: 16 }} />
+              <span className="sk" style={{ width: "20%", height: 12 }} />
+            </span>
+            <span className="sk" style={{ width: "14%", height: 16 }} />
+            <span className="sk" style={{ width: "12%", height: 16 }} />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

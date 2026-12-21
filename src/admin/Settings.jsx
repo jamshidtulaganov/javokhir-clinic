@@ -58,7 +58,10 @@ function Directions({ data, run }) {
         <h2 id="dirsH" className="a-h3">Yo‘nalishlar</h2>
         <p className="muted" style={{ margin: 0, fontSize: 14 }}>Xodim qo‘shganda shu ro‘yxatdan tanlanadi. Xodimi bor yo‘nalishni o‘chirib bo‘lmaydi.</p>
       </div>
-      <div className="dir-list">
+      {data.directions.length === 0 && (
+        <p className="hint-box">Hali yo‘nalish yo‘q. Pastdagi formadan birinchisini qo‘shing — xodim qo‘shishdan oldin kerak bo‘ladi.</p>
+      )}
+      <div className="dir-list" style={data.directions.length ? null : { display: "none" }}>
         {data.directions.map((d) => {
           const n = count(d.id);
           if (edit?.id === d.id)

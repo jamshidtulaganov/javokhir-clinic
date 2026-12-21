@@ -132,8 +132,14 @@ export default function Staff({ data, run }) {
         </table>
         {rows.length === 0 && (
           <div className="empty">
-            <b>{data.staff.length ? "Hech kim topilmadi" : "Hali xodim qo‘shilmagan"}</b>
-            <span className="muted">{data.staff.length ? "Qidiruv yoki filtrni o‘zgartiring." : "“Xodim qo‘shish” tugmasini bosing."}</span>
+            <span className="empty-icon"><Icon name="users" size={30} /></span>
+            <b>{data.staff.length ? "Bu filtr bo‘yicha xodim topilmadi" : "Hali xodim qo‘shilmagan"}</b>
+            <span className="muted">{data.staff.length ? "Qidiruv yoki filtrni o‘zgartiring." : "Xodim qo‘shilgach, u kioskda bemorlarga ko‘rinadi."}</span>
+            {data.staff.length ? (
+              <button className="btn btn-soft small" onClick={() => { setTab("all"); setDir(""); setQ(""); }}>Filtrlarni tozalash</button>
+            ) : (
+              <button className="btn btn-accent small" onClick={() => setForm({ ...blank })}><Icon name="plus" size={18} stroke={2.8} />Birinchi xodimni qo‘shish</button>
+            )}
           </div>
         )}
       </div>

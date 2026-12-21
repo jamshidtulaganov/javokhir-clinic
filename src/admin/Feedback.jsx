@@ -141,7 +141,16 @@ export default function Feedback({ data }) {
             })}
           </tbody>
         </table>
-        {list.length === 0 && <div className="empty"><b>Bu filtrlar bo‘yicha fikr topilmadi.</b></div>}
+        {list.length === 0 && (
+          <div className="empty">
+            <span className="empty-icon"><Icon name="chat" size={30} /></span>
+            <b>{data.feedback.length ? "Bu filtrlar bo‘yicha fikr topilmadi" : "Hali fikr yo‘q"}</b>
+            <span className="muted">{data.feedback.length ? "Davrni “Hammasi” qiling yoki filtrlarni tozalang." : "Bemorlar kioskda fikr qoldirgach, ular shu yerda ko‘rinadi."}</span>
+            {data.feedback.length > 0 && (
+              <button className="btn btn-soft small" onClick={() => { setPeriod("all"); setStars(0); setCat(""); setStaffId(""); }}>Filtrlarni tozalash</button>
+            )}
+          </div>
+        )}
         {list.length > limit && (
           <div className="empty" style={{ padding: 20 }}>
             <button className="btn btn-soft" onClick={() => setLimit(limit + 100)}>Yana ko‘rsatish ({list.length - limit})</button>

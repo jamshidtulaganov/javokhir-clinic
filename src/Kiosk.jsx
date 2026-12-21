@@ -33,6 +33,13 @@ export default function Kiosk() {
     return () => clearInterval(id);
   }, [load]);
 
+  // while the data can't be loaded, try again every 20 s
+  useEffect(() => {
+    if (!loadErr) return;
+    const id = setInterval(load, 20000);
+    return () => clearInterval(id);
+  }, [loadErr, load]);
+
   const go = useCallback((patch) => {
     lastTouch.current = Date.now();
     setS((prev) => ({ ...prev, ...patch }));
@@ -136,19 +143,18 @@ export default function Kiosk() {
   const tail = s.person ? name(s.person) : s.cat === "clinic" && s.topic !== null ? t.topics[s.topic] : "";
   const crumb = s.step === "who" || !tail ? catName : t.one[s.cat] + ": " + tail;
 
-  if (!data)
+  if (!data && loadErr)
     return (
       <div className="kiosk center">
-        {loadErr ? (
-          <div className="stack" style={{ alignItems: "center", gap: 16 }}>
-            <h1 className="k-h2">{t.loadError}</h1>
-            <button className="btn btn-dark" onClick={load}>{t.retry}</button>
-          </div>
-        ) : (
-          <p className="muted" style={{ fontSize: 20 }}>{t.loading}</p>
-        )}
+        <div className="k-state" role="alert">
+          <Logo size={88} />
+          <h1 className="k-h2">{t.loadError}</h1>
+          <p className="k-sub">{t.loadHint}</p>
+          <button className="btn btn-accent big" onClick={load}>{t.retry}</button>
+        </div>
       </div>
     );
+  if (!data) return <KioskSkeleton label={t.loading} />;
 
   const people = s.cat && s.cat !== "clinic" ? data.staff.filter((p) => p.type === s.cat) : [];
   const dirChips = [...new Set(people.map((p) => p.dir))].map((id) => dirs[id]).filter(Boolean);
@@ -209,12 +215,18 @@ export default function Kiosk() {
                     <Avatar person={p} size={432} radius={0} bg="#CFE8D6" fg="#0B3A2C" />
                   </div>
                 ))}
-                {!top.length && <div className="k-photo-empty"><Logo size={96} /></div>}
+                {!top.length && <div className="k-photo-empty"><Logo size={120} /></div>}
                 <div className="k-photo-fade" />
               </div>
               <div className="k-show-body">
                 <div className="k-top-label"><Icon name="award" size={18} stroke={2.2} />{t.topTitle}</div>
                 <div style={{ position: "relative", height: 92 }}>
+                  {!top.length && (
+                    <div className="k-spot">
+                      <div className="k-spot-name">{t.noTop}</div>
+                      <div className="k-spot-role" style={{ whiteSpace: "normal" }}>{t.noTopHint}</div>
+                    </div>
+                  )}
                   {top.map((p, i) => (
                     <div key={p.id} className="fade k-spot" style={{ opacity: i === spotIdx ? 1 : 0, transform: `translateY(${i === spotIdx ? 0 : 10}px)` }}>
                       <div className="k-spot-name">{name(p)}</div>
@@ -227,16 +239,25 @@ export default function Kiosk() {
                     </div>
                   ))}
                 </div>
-                <div className="k-score">
-                  <div className="k-score-num">{data.clinic.n ? data.clinic.avg.toFixed(1) : "—"}</div>
-                  <div className="stack" style={{ gap: 7 }}>
-                    <b style={{ fontSize: 16 }}>{t.clinicScore}</b>
-                    <div className="row" style={{ gap: 10 }}>
-                      <StarMeter value={data.clinic.avg} size={18} gap={3} off="rgba(255,255,255,.22)" on="#F6B445" />
-                      <span className="k-spot-role">{t.reviews(data.clinic.n)}</span>
+                {data.clinic.n > 0 ? (
+                  <div className="k-score">
+                    <div className="k-score-num">{data.clinic.avg.toFixed(1)}</div>
+                    <div className="stack" style={{ gap: 7 }}>
+                      <b style={{ fontSize: 16 }}>{t.clinicScore}</b>
+                      <div className="row" style={{ gap: 10 }}>
+                        <StarMeter value={data.clinic.avg} size={18} gap={3} off="rgba(255,255,255,.22)" on="#F6B445" />
+                        <span className="k-spot-role">{t.reviews(data.clinic.n)}</span>
+                      </div>
                     </div>
                   </div>
-                </div>
+                ) : (
+                  <div className="k-score">
+                    <div className="stack" style={{ gap: 4 }}>
+                      <b style={{ fontSize: 16 }}>{t.clinicScore}</b>
+                      <span className="k-spot-role">{t.noScore}</span>
+                    </div>
+                  </div>
+                )}
               </div>
             </aside>
           </div>
@@ -253,7 +274,14 @@ export default function Kiosk() {
                 ))}
               </div>
             )}
-            {shownPeople.length === 0 && <p className="muted" style={{ fontSize: 20 }}>{t.empty}</p>}
+            {shownPeople.length === 0 && (
+              <div className="k-state k-state-inline">
+                <span className="k-state-icon"><Icon name={s.cat === "nurse" ? "heart" : "stetho"} size={40} stroke={1.8} /></span>
+                <h2 className="k-h3">{people.length ? t.emptyFilter : t.empty}</h2>
+                <p className="k-sub">{t.emptyCatHint}</p>
+                <button className="btn btn-accent big" onClick={() => go({ step: "rate", person: null, rating: 0, picked: [] })}>{t.rateAnyway}</button>
+              </div>
+            )}
             <div className="k-people">
               {shownPeople.map((p, i) => (
                 <button key={p.id} className="k-person tap" onClick={() => go({ step: "rate", person: p, rating: 0, picked: [] })}>
@@ -367,7 +395,7 @@ export default function Kiosk() {
       {steps > 0 && (
         <footer className="k-foot">
           <button className="btn btn-white big" onClick={back}><Icon name="back" size={22} stroke={2.6} />{t.back}</button>
-          {s.step === "who" && s.cat !== "clinic" && (
+          {s.step === "who" && s.cat !== "clinic" && people.length > 0 && (
             <button className="btn btn-white big" onClick={() => go({ step: "rate", person: null, rating: 0, picked: [] })}>{t.unknown}</button>
           )}
           {s.step === "reasons" && (
@@ -409,5 +437,42 @@ function Chip({ on, onClick, children, dot }) {
       {dot && <span className="dot" style={{ background: dot }} />}
       {children}
     </button>
+  );
+}
+
+function KioskSkeleton({ label }) {
+  return (
+    <div className="kiosk" aria-busy="true" aria-label={label}>
+      <header className="k-top">
+        <div className="row" style={{ gap: 14 }}>
+          <span className="sk" style={{ width: 52, height: 52, borderRadius: "50%" }} />
+          <span className="sk" style={{ width: 220, height: 24 }} />
+        </div>
+        <span className="sk" style={{ width: 132, height: 52, borderRadius: 16 }} />
+      </header>
+      <main className="k-main">
+        <div className="k-home">
+          <div className="stack" style={{ gap: 30, flex: 1, minWidth: 0 }}>
+            <div className="stack" style={{ gap: 14 }}>
+              <span className="sk" style={{ width: "80%", height: 52 }} />
+              <span className="sk" style={{ width: "55%", height: 52 }} />
+              <span className="sk" style={{ width: "45%", height: 22, marginTop: 6 }} />
+            </div>
+            <div className="stack" style={{ gap: 14 }}>
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="k-cat sk-card">
+                  <span className="sk" style={{ width: 64, height: 64, borderRadius: 20, flex: "none" }} />
+                  <span className="stack" style={{ gap: 10, flex: 1 }}>
+                    <span className="sk" style={{ width: "40%", height: 24 }} />
+                    <span className="sk" style={{ width: "65%", height: 16 }} />
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="k-showcase sk" />
+        </div>
+      </main>
+    </div>
   );
 }
