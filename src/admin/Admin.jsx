@@ -86,7 +86,7 @@ export default function Admin({ path }) {
         <div className="row" style={{ gap: 12, padding: "0 8px" }}>
           <Logo size={44} />
           <div className="stack" style={{ gap: 2 }}>
-            {data ? <b style={{ fontSize: 18 }}>{data.settings.clinicName}</b> : <span className="sk" style={{ width: 140, height: 18 }} />}
+            {data ? <b style={{ fontSize: 16, fontWeight: 700, lineHeight: 1.25 }}>{data.settings.clinicName}</b> : <span className="sk" style={{ width: 140, height: 18 }} />}
             <span className="muted" style={{ fontSize: 13, fontWeight: 700 }}>Admin panel</span>
           </div>
         </div>

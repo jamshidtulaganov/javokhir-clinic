@@ -121,9 +121,9 @@ export default function Stats({ data }) {
           <div className="stack" style={{ gap: 12 }}>
             {s.dist.map((d) => (
               <div key={d.r} className="row" style={{ gap: 12 }}>
-                <span className="row" style={{ width: 120, flex: "none", gap: 6, fontWeight: 800 }}><Star />{d.r} · {FACES[d.r - 1]}</span>
+                <span className="row" style={{ width: 128, flex: "none", gap: 6, fontWeight: 600 }}><Star />{d.r} {FACES[d.r - 1].toLowerCase()}</span>
                 <span className="track"><span style={{ width: (d.n / s.maxDist) * 100 + "%", background: DIST_COLORS[d.r - 1] }} /></span>
-                <span className="muted num" style={{ width: 76, flex: "none", textAlign: "right", fontSize: 14, fontWeight: 700 }}>{d.n} · {s.n ? pct(d.n / s.n) : "0%"}</span>
+                <span className="muted num" style={{ width: 76, flex: "none", textAlign: "right", fontSize: 14, fontWeight: 700 }}>{d.n} ({s.n ? pct(d.n / s.n) : "0%"})</span>
               </div>
             ))}
           </div>

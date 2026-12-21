@@ -124,7 +124,7 @@ function Connection({ data }) {
         </span>
       </div>
       <div className="grid3">
-        <div className="mini-stat"><span>Varaqlar</span><b>Сотрудники · Направления · Отзывы</b></div>
+        <div className="mini-stat"><span>Varaqlar</span><b>Сотрудники, Направления, Отзывы</b></div>
         <div className="mini-stat"><span>Fikrlar</span><b className="num">{data.feedback.length}</b></div>
         <div className="mini-stat"><span>Xodimlar</span><b className="num">{data.staff.length}</b></div>
       </div>

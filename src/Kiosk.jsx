@@ -196,70 +196,16 @@ export default function Kiosk() {
 
       <main className="k-main">
         {s.step === "home" && (
-          <div className="k-home">
-            <div className="stack" style={{ gap: 30, flex: 1, minWidth: 0 }}>
-              <div className="stack" style={{ gap: 14, alignItems: "flex-start" }}>
-                <h1 className="k-h1">{t.homeTitle}</h1>
-                <p className="k-sub">{t.homeSub}</p>
-              </div>
-              <div className="stack" style={{ gap: 14 }}>
-                <CatButton icon="stetho" tint="var(--tint)" fg="var(--accent)" title={t.cat1} desc={t.cat1d} onClick={() => pickCat("doctor")} />
-                <CatButton icon="heart" tint="#FCE8DA" fg="#A8481B" title={t.cat2} desc={t.cat2d} onClick={() => pickCat("nurse")} />
-                <CatButton icon="building" tint="#DCEBFA" fg="#0A78B8" title={t.cat3} desc={t.cat3d} onClick={() => pickCat("clinic")} />
-              </div>
+          <div className="k-home k-home-simple">
+            <div className="k-home-head">
+              <span className="k-eyebrow"><span className="dot" />{t.eyebrow}</span>
+              <h1 className="k-h1">{t.homeTitle}</h1>
             </div>
-            <aside className="k-showcase">
-              <div className="k-photo">
-                {top.map((p, i) => (
-                  <div key={p.id} className="fade" style={{ opacity: i === spotIdx ? 1 : 0, transform: `scale(${i === spotIdx ? 1 : 1.06})` }}>
-                    <Avatar person={p} size={432} radius={0} bg="#CFE8D6" fg="#0B3A2C" />
-                  </div>
-                ))}
-                {!top.length && <div className="k-photo-empty"><Logo size={120} /></div>}
-                <div className="k-photo-fade" />
-              </div>
-              <div className="k-show-body">
-                <div className="k-top-label"><Icon name="award" size={18} stroke={2.2} />{t.topTitle}</div>
-                <div style={{ position: "relative", height: 92 }}>
-                  {!top.length && (
-                    <div className="k-spot">
-                      <div className="k-spot-name">{t.noTop}</div>
-                      <div className="k-spot-role" style={{ whiteSpace: "normal" }}>{t.noTopHint}</div>
-                    </div>
-                  )}
-                  {top.map((p, i) => (
-                    <div key={p.id} className="fade k-spot" style={{ opacity: i === spotIdx ? 1 : 0, transform: `translateY(${i === spotIdx ? 0 : 10}px)` }}>
-                      <div className="k-spot-name">{name(p)}</div>
-                      <div className="k-spot-role">{role(p)}</div>
-                      <div className="row" style={{ gap: 10, marginTop: 10 }}>
-                        <StarMeter value={p.avg} size={20} gap={3} off="rgba(255,255,255,.22)" on="#F6B445" />
-                        <b style={{ fontSize: 20 }}>{p.avg.toFixed(1)}</b>
-                        <span className="k-spot-role">{t.reviews(p.n)}</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                {data.clinic.n > 0 ? (
-                  <div className="k-score">
-                    <div className="k-score-num">{data.clinic.avg.toFixed(1)}</div>
-                    <div className="stack" style={{ gap: 7 }}>
-                      <b style={{ fontSize: 16 }}>{t.clinicScore}</b>
-                      <div className="row" style={{ gap: 10 }}>
-                        <StarMeter value={data.clinic.avg} size={18} gap={3} off="rgba(255,255,255,.22)" on="#F6B445" />
-                        <span className="k-spot-role">{t.reviews(data.clinic.n)}</span>
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="k-score">
-                    <div className="stack" style={{ gap: 4 }}>
-                      <b style={{ fontSize: 16 }}>{t.clinicScore}</b>
-                      <span className="k-spot-role">{t.noScore}</span>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </aside>
+            <div className="k-home-buttons">
+              <CatButton icon="stetho" tint="var(--tint)" fg="var(--accent)" title={t.home1} onClick={() => pickCat("doctor")} />
+              <CatButton icon="heart" tint="#FCE8DA" fg="#A8481B" title={t.home2} onClick={() => pickCat("nurse")} />
+              <CatButton icon="building" tint="#DCEBFA" fg="#0A78B8" title={t.home3} onClick={() => pickCat("clinic")} />
+            </div>
           </div>
         )}
 
@@ -409,15 +355,12 @@ export default function Kiosk() {
   );
 }
 
-function CatButton({ icon, tint, fg, title, desc, onClick }) {
+function CatButton({ icon, tint, fg, title, onClick }) {
   return (
     <button className="k-cat tap" onClick={onClick}>
-      <span className="k-cat-icon" style={{ background: tint, color: fg }}><Icon name={icon} size={34} stroke={1.9} /></span>
-      <span className="stack" style={{ gap: 4, flex: 1, minWidth: 0 }}>
-        <span className="k-cat-title">{title}</span>
-        <span className="k-cat-desc">{desc}</span>
-      </span>
-      <span className="k-cat-go" style={{ background: tint, color: fg }}><Icon name="chevron" size={24} stroke={2.8} /></span>
+      <span className="k-cat-icon" style={{ background: tint, color: fg }}><Icon name={icon} size={38} stroke={1.9} /></span>
+      <span className="k-cat-title">{title}</span>
+      <span className="k-cat-go"><Icon name="arrow" size={26} stroke={2.6} /></span>
     </button>
   );
 }
@@ -451,26 +394,20 @@ function KioskSkeleton({ label }) {
         <span className="sk" style={{ width: 132, height: 52, borderRadius: 16 }} />
       </header>
       <main className="k-main">
-        <div className="k-home">
-          <div className="stack" style={{ gap: 30, flex: 1, minWidth: 0 }}>
-            <div className="stack" style={{ gap: 14 }}>
-              <span className="sk" style={{ width: "80%", height: 52 }} />
-              <span className="sk" style={{ width: "55%", height: 52 }} />
-              <span className="sk" style={{ width: "45%", height: 22, marginTop: 6 }} />
-            </div>
-            <div className="stack" style={{ gap: 14 }}>
-              {[0, 1, 2].map((i) => (
-                <div key={i} className="k-cat sk-card">
-                  <span className="sk" style={{ width: 64, height: 64, borderRadius: 20, flex: "none" }} />
-                  <span className="stack" style={{ gap: 10, flex: 1 }}>
-                    <span className="sk" style={{ width: "40%", height: 24 }} />
-                    <span className="sk" style={{ width: "65%", height: 16 }} />
-                  </span>
-                </div>
-              ))}
-            </div>
+        <div className="k-home k-home-simple">
+          <div className="k-home-head">
+            <span className="sk" style={{ width: 240, height: 42, borderRadius: 21 }} />
+            <span className="sk" style={{ width: "70%", height: 56 }} />
+            <span className="sk" style={{ width: "50%", height: 56 }} />
           </div>
-          <div className="k-showcase sk" />
+          <div className="k-home-buttons">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="k-cat sk-card">
+                <span className="sk" style={{ width: 80, height: 80, borderRadius: 24, flex: "none" }} />
+                <span className="sk" style={{ width: "45%", height: 30 }} />
+              </div>
+            ))}
+          </div>
         </div>
       </main>
     </div>

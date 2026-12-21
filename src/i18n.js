@@ -1,7 +1,9 @@
 export const copy = {
   uz: {
-    homeTitle: "Bugungi tashrifingizni baholang",
+    eyebrow: "Fikringiz biz uchun muhim",
+    homeTitle: "Klinikamiz haqida fikringizni qoldiring",
     homeSub: "Uch qadam, bir daqiqa. Ismingiz so‘ralmaydi.",
+    home1: "Shifokorlar haqida", home2: "Hamshiralar haqida", home3: "Klinika haqida",
     cat1: "Shifokor", cat1d: "Qabulida bo‘lgan shifokoringiz",
     cat2: "Hamshira", cat2d: "Sizga muolaja qilgan hamshira",
     cat3: "Klinika", cat3d: "Qabulxona, navbat, tozalik, narxlar",
@@ -43,8 +45,10 @@ export const copy = {
     emptyFilter: "Bu yo‘nalishda xodim yo‘q",
   },
   ru: {
-    homeTitle: "Оцените ваш сегодняшний визит",
+    eyebrow: "Ваше мнение важно для нас",
+    homeTitle: "Оставьте отзыв о нашей клинике",
     homeSub: "Три шага, одна минута. Имя не спрашиваем.",
+    home1: "О врачах", home2: "О медсёстрах", home3: "О клинике",
     cat1: "Врач", cat1d: "Врач, у которого вы были на приёме",
     cat2: "Медсестра", cat2d: "Медсестра, которая вас обслуживала",
     cat3: "Клиника", cat3d: "Регистратура, очередь, чистота, цены",

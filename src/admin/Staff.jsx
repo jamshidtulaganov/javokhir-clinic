@@ -46,16 +46,9 @@ export default function Staff({ data, run }) {
       <div className="page-head">
         <div className="stack" style={{ gap: 6 }}>
           <h1 className="a-h1">Xodimlar</h1>
-          <p className="muted" style={{ margin: 0 }}>Kioskda baholanadigan shifokor va hamshiralarni qo‘shing, tahrirlang yoki o‘chiring.</p>
+          <p className="muted" style={{ margin: 0 }}>Kioskda bemorlar baholaydigan shifokor va hamshiralar.</p>
         </div>
         <button className="btn btn-accent" onClick={() => setForm({ ...blank })}><Icon name="plus" stroke={2.8} />Xodim qo‘shish</button>
-      </div>
-
-      <div className="kpis">
-        <Kpi label="Jami xodimlar" value={data.staff.length} />
-        <Kpi label="Shifokorlar" value={doctors} />
-        <Kpi label="Hamshiralar" value={data.staff.length - doctors} />
-        <Kpi label="Yo‘nalishlar" value={data.directions.length} />
       </div>
 
       <div className="toolbar">
@@ -110,7 +103,7 @@ export default function Staff({ data, run }) {
                   <td>
                     <span className="row num" style={{ gap: 8 }}>
                       <Star size={18} /><b style={{ fontSize: 16 }}>{p.n ? p.avg.toFixed(1) : "—"}</b>
-                      <span className="muted" style={{ fontSize: 14 }}>{p.n ? "· " + p.n + " ta fikr" : "Hali fikr yo‘q"}</span>
+                      <span className="muted" style={{ fontSize: 14 }}>{p.n ? p.n + " ta fikr" : "Hali fikr yo‘q"}</span>
                     </span>
                   </td>
                   <td>

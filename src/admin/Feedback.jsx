@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import { Avatar, Icon, Star } from "../ui.jsx";
-import { Kpi } from "./Staff.jsx";
 
 const FACES = ["Juda yomon", "Yomon", "O‘rtacha", "Yaxshi", "A’lo"];
 const DAY = 86400000;
@@ -57,7 +56,7 @@ export default function Feedback({ data }) {
       <div className="page-head">
         <div className="stack" style={{ gap: 6 }}>
           <h1 className="a-h1">Fikrlar</h1>
-          <p className="muted" style={{ margin: 0 }}>Kioskdan kelgan barcha baholar. Har bir fikr Google Sheets’ning Feedback varag‘iga yoziladi.</p>
+          <p className="muted" style={{ margin: 0 }}>Bemorlar kioskda qoldirgan baholar. {list.length} ta fikr, o‘rtacha {avg}.</p>
         </div>
         <div className="row" style={{ gap: 10 }}>
           <button className="btn btn-white" onClick={csv} disabled={!list.length}><Icon name="download" size={18} />CSV yuklab olish</button>
@@ -92,13 +91,6 @@ export default function Feedback({ data }) {
         </select>
       </div>
 
-      <div className="kpis">
-        <Kpi label="Topilgan fikrlar" value={list.length} />
-        <Kpi label="O‘rtacha baho" value={avg} />
-        <Kpi label="Past baholar (1–2)" value={list.filter((f) => f.rating <= 2).length} color="var(--red)" />
-        <Kpi label="Izoh qoldirilgan" value={list.filter((f) => f.comment).length} />
-      </div>
-
       <div className="card table-wrap">
         <table className="t" style={{ minWidth: 980 }}>
           <thead>
@@ -116,10 +108,10 @@ export default function Feedback({ data }) {
               const { day, time } = fmt(f.createdAt);
               const l = look(f.rating);
               const who = f.staffName || f.topic || "Klinika";
-              const sub = f.category === "clinic" ? "Klinika" : (f.category === "doctor" ? "Shifokor" : "Hamshira") + (f.direction ? " · " + f.direction : "");
+              const sub = f.category === "clinic" ? "Klinika" : (f.category === "doctor" ? "Shifokor" : "Hamshira") + (f.direction ? ", " + f.direction.toLowerCase() : "");
               return (
                 <tr key={f.id} className="top">
-                  <td><div className="stack num" style={{ gap: 2 }}><b>{day}</b><span className="muted" style={{ fontSize: 13 }}>{time} · {f.lang === "ru" ? "РУ" : "O‘Z"}</span></div></td>
+                  <td><div className="stack num" style={{ gap: 2 }}><b>{day}</b><span className="muted" style={{ fontSize: 13 }}>{time}, {f.lang === "ru" ? "ruscha" : "o‘zbekcha"}</span></div></td>
                   <th scope="row">
                     <div className="row" style={{ gap: 12 }}>
                       {f.category === "clinic" ? (
@@ -129,11 +121,11 @@ export default function Feedback({ data }) {
                       )}
                       <div className="stack" style={{ gap: 2, minWidth: 0 }}>
                         <b style={{ fontSize: 15 }}>{who}</b>
-                        <span className="muted" style={{ fontSize: 13, fontWeight: 600 }}>{sub}{f.staffId && !p ? " · o‘chirilgan" : ""}</span>
+                        <span className="muted" style={{ fontSize: 13, fontWeight: 600 }}>{sub}{f.staffId && !p ? " (o‘chirilgan)" : ""}</span>
                       </div>
                     </div>
                   </th>
-                  <td><span className="tag" style={{ background: l[0], color: l[1], fontSize: 14 }}><Star size={14} color="currentColor" />{f.rating} · {FACES[f.rating - 1]}</span></td>
+                  <td><span className="tag" style={{ background: l[0], color: l[1], fontSize: 14 }}><Star size={14} color="currentColor" />{f.rating} {FACES[f.rating - 1].toLowerCase()}</span></td>
                   <td><span className="row wrap" style={{ gap: 6 }}>{f.reasons.filter(Boolean).map((r, i) => <span key={i} className="reason-chip" style={{ background: l[2] }}>{r}</span>)}</span></td>
                   <td style={{ fontSize: 14, lineHeight: 1.45, color: f.comment ? "var(--ink)" : "#6F8A86" }}>{f.comment || "Izoh yo‘q"}</td>
                 </tr>
