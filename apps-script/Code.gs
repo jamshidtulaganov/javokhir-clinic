@@ -257,7 +257,7 @@ function saveStaff(body) {
     if (photoId) { try { DriveApp.getFileById(photoId).setTrashed(true); } catch (e) {} }
     photoUrl = saved.url; photoId = saved.id;
   }
-  if (!photoUrl) throw new Error("Xodim rasmini yuklang");
+  // A photo is optional here (bulk-added staff may get photos later); the admin form still asks for one.
   var record = {
     id: existing ? String(existing.id) : "s_" + Utilities.getUuid().slice(0, 8),
     type: TYPE_RU[type], dir: p.dir, dirName: dirNameOf(p.dir),
