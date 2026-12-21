@@ -273,7 +273,7 @@ body:has(.kiosk) { overflow: hidden; }
 /* Simple home: title + three big buttons in one row, centred */
 .k-home-simple { flex-direction: column; align-items: stretch; justify-content: center; width: 100%; max-width: 1120px; margin: 0 auto; gap: clamp(28px, 5dvh, 64px) !important; }
 .k-home-head { display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; }
-.k-home-head .k-h1 { font-size: clamp(34px, min(7dvh, 7.6vw), 96px); max-width: 16ch; }
+.k-home-head .k-h1 { font-size: clamp(40px, min(9.4dvh, 8.6vw), 124px); line-height: 1.02; max-width: 15ch; letter-spacing: -0.025em; }
 .k-eyebrow { display: inline-flex; align-items: center; gap: 10px; height: 42px; padding: 0 18px; border-radius: 21px; background: #fff; font-size: clamp(16px, 2.2dvh, 22px); font-weight: 600; box-shadow: 0 1px 2px rgba(16, 49, 47, 0.08); }
 .k-eyebrow .dot { width: 10px; height: 10px; }
 .k-home-buttons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2vw, 28px); }
@@ -288,6 +288,21 @@ body:has(.kiosk) { overflow: hidden; }
 .k-home-buttons .k-cat-cta { display: inline-flex; align-items: center; justify-content: center; min-width: 60%; height: clamp(48px, 7dvh, 72px); padding: 0 clamp(18px, 2vw, 32px);
   border-radius: 999px; color: #fff; font-size: clamp(17px, 2.6dvh, 26px); font-weight: 600; }
 .k-home-buttons .k-cat:active .k-cat-cta { filter: brightness(0.92); }
+/* mouse enters a tile: it lifts, the icon grows a little, the label fills out */
+.k-home-buttons .k-cat { transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s ease; }
+.k-home-buttons .k-cat-icon { transition: transform 0.45s cubic-bezier(0.3, 1.4, 0.4, 1); }
+.k-home-buttons .k-cat-cta { transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.2s ease, box-shadow 0.35s ease; }
+@media (hover: hover) and (pointer: fine) {
+  .k-home-buttons .k-cat:hover { transform: translateY(-8px); box-shadow: 0 0 0 1px rgba(16, 49, 47, 0.06), 0 4px 8px rgba(16, 49, 47, 0.06), 0 28px 56px rgba(16, 49, 47, 0.16); }
+  .k-home-buttons .k-cat:hover .k-cat-icon { transform: scale(1.1) rotate(-4deg); }
+  .k-home-buttons .k-cat:hover .k-cat-cta { transform: scale(1.06); box-shadow: 0 10px 22px rgba(16, 49, 47, 0.18); }
+}
+/* touch screens: a short press-in instead of hover */
+.k-home-buttons .k-cat:active { transform: scale(0.97); }
+@media (prefers-reduced-motion: reduce) {
+  .k-home-buttons .k-cat, .k-home-buttons .k-cat-icon, .k-home-buttons .k-cat-cta { transition: none; }
+  .k-home-buttons .k-cat:hover, .k-home-buttons .k-cat:hover .k-cat-icon, .k-home-buttons .k-cat:hover .k-cat-cta { transform: none; }
+}
 /* titles always take two lines' height so the labels line up */
 .k-home-buttons .k-cat-title { min-height: 2.3em; display: flex; align-items: center; justify-content: center; }
 @media (orientation: portrait) {
@@ -316,7 +331,7 @@ body:has(.kiosk) { overflow: hidden; }
 @media (orientation: portrait) and (min-width: 1000px) {
   .k-eyebrow { height: 60px; padding: 0 28px; border-radius: 30px; font-size: 26px; gap: 14px; }
   .k-eyebrow .dot { width: 14px; height: 14px; }
-  .k-home-head .k-h1 { font-size: 92px; }
+  .k-home-head .k-h1 { font-size: 112px; }
 }
 
 /* Phones (staff testing on mobile) */
