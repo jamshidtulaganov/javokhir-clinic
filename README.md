@@ -16,7 +16,7 @@ Without the Google setup the site runs in **demo mode** (data stays in that brow
 1. Create a new Google Sheet, e.g. **"Clinic feedback"**.
 2. In the Sheet: **Extensions → Apps Script**. Delete the sample code and paste all of [`apps-script/Code.gs`](apps-script/Code.gs). Save.
 3. In the function dropdown pick **`setup`** → **Run**. Allow the permissions (Sheets + Drive).
-   This creates the sheets `Направления`, `Сотрудники`, `Отзывы` (Russian column headers), a Drive folder **"Clinic feedback photos"**, and the default password `admin123`.
+   This creates the sheets `Направления`, `Сотрудники`, `Отзывы о врачах`, `Отзывы о медсёстрах`, `Отзывы о клинике` (Russian column headers), a Drive folder **"Clinic feedback photos"**, and the default password `admin123`.
    Settings (password, clinic name, timers) are kept in **Apps Script → ⚙ Project Settings → Script properties**, not in a sheet.
 4. **Deploy → New deployment → ⚙ Select type: Web app**
    - Execute as: **Me**
@@ -61,7 +61,9 @@ After a submission the kiosk returns home in 8 s, and after 45 s of inactivity �
 |---|---|
 | Направления | [ID] · Название (на узбекском) · Название (на русском) · [Цвет] · [Порядок] |
 | Сотрудники | [ID] · Врач или медсестра · [ID направления] · Направление · ФИО (на узбекском) · ФИО (на русском) · Должность ×2 · Ссылка на фото · [ID фото] · Показывать в киоске (Да/Нет) · Дата добавления |
-| Отзывы | [ID] · Дата и время · Язык пациента · О ком отзыв · [ID сотрудника] · Сотрудник · Направление · Тема (отзыв о клинике) · Оценка (1–5) · Звёзды · Что отметил пациент · Комментарий пациента |
+| Отзывы о врачах | [ID] · Дата и время · Язык пациента · [ID сотрудника] · Врач · Направление · Оценка (1–5) · Звёзды · Что отметил пациент · Комментарий пациента |
+| Отзывы о медсёстрах | same, with «Медсестра» |
+| Отзывы о клинике | [ID] · Дата и время · Язык пациента · Тема · Оценка (1–5) · Звёзды · Что отметил пациент · Комментарий пациента |
 
 [..] columns are hidden technical columns (IDs, colour, order): the app needs them, so don't delete them. Colours and order are managed in the admin panel.
 Columns are read by position: headers can be renamed, but don't reorder or insert columns.

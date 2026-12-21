@@ -2,6 +2,13 @@ import { useMemo, useState } from "react";
 import { Avatar, Icon, Star } from "../ui.jsx";
 
 const FACES = ["Juda yomon", "Yomon", "O‘rtacha", "Yaxshi", "A’lo"];
+
+// The same three sections as the kiosk home buttons (and the three review sheets)
+const SECTIONS = [
+  { id: "doctor", label: "Shifokorlar haqida", who: "Shifokor", icon: "stetho", tint: "var(--tint)", fg: "var(--accent)", sheet: "Отзывы о врачах" },
+  { id: "nurse", label: "Hamshiralar haqida", who: "Hamshira", icon: "heart", tint: "#FCE8DA", fg: "#A8481B", sheet: "Отзывы о медсёстрах" },
+  { id: "clinic", label: "Klinika haqida", who: "Mavzu", icon: "building", tint: "#DCEBFA", fg: "#0A78B8", sheet: "Отзывы о клинике" },
+];
 const DAY = 86400000;
 
 export function inPeriod(iso, period) {
@@ -27,24 +34,35 @@ function fmt(iso) {
 export default function Feedback({ data }) {
   const [period, setPeriod] = useState("7");
   const [stars, setStars] = useState(0);
-  const [cat, setCat] = useState("");
+  const [cat, setCat] = useState("doctor");
   const [staffId, setStaffId] = useState("");
   const [limit, setLimit] = useState(50);
 
   const byId = useMemo(() => Object.fromEntries(data.staff.map((p) => [p.id, p])), [data]);
-  const list = data.feedback.filter(
-    (f) => inPeriod(f.createdAt, period) && (!stars || f.rating === stars) && (!cat || f.category === cat) && (!staffId || f.staffId === staffId)
-  );
+  const sec = SECTIONS.find((x) => x.id === cat);
+  const inTime = data.feedback.filter((f) => inPeriod(f.createdAt, period));
+  const tabStat = (id) => {
+    const l = inTime.filter((f) => f.category === id);
+    return { n: l.length, avg: l.length ? (l.reduce((a, f) => a + f.rating, 0) / l.length).toFixed(1) : "—" };
+  };
+  const people = data.staff.filter((p) => p.type === cat);
+  const list = inTime.filter((f) => f.category === cat && (!stars || f.rating === stars) && (!staffId || f.staffId === staffId));
+  const pick = (id) => { setCat(id); setStaffId(""); setStars(0); setLimit(50); };
   const avg = list.length ? (list.reduce((a, f) => a + f.rating, 0) / list.length).toFixed(1) : "—";
 
   const csv = () => {
-    const head = ["Sana", "Til", "Bo‘lim", "Xodim", "Yo‘nalish", "Mavzu", "Baho", "Sabablar", "Izoh"];
+    const clinic = cat === "clinic";
+    const head = clinic ? ["Sana", "Til", "Mavzu", "Baho", "Sabablar", "Izoh"] : ["Sana", "Til", sec.who, "Yo‘nalish", "Baho", "Sabablar", "Izoh"];
     const esc = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
-    const lines = list.map((f) => [new Date(f.createdAt).toLocaleString("uz-UZ"), f.lang, f.category, f.staffName, f.direction, f.topic, f.rating, f.reasons.join(" | "), f.comment].map(esc).join(","));
+    const lines = list.map((f) => {
+      const d = new Date(f.createdAt).toLocaleString("uz-UZ");
+      const cells = clinic ? [d, f.lang, f.topic, f.rating, f.reasons.join(" | "), f.comment] : [d, f.lang, f.staffName, f.direction, f.rating, f.reasons.join(" | "), f.comment];
+      return cells.map(esc).join(",");
+    });
     const blob = new Blob(["\ufeff" + [head.map(esc).join(","), ...lines].join("\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "fikrlar.csv";
+    a.download = "fikrlar-" + { doctor: "shifokorlar", nurse: "hamshiralar", clinic: "klinika" }[cat] + ".csv";
     a.click();
     URL.revokeObjectURL(a.href);
   };
@@ -56,7 +74,7 @@ export default function Feedback({ data }) {
       <div className="page-head">
         <div className="stack" style={{ gap: 6 }}>
           <h1 className="a-h1">Fikrlar</h1>
-          <p className="muted" style={{ margin: 0 }}>Bemorlar kioskda qoldirgan baholar. {list.length} ta fikr, o‘rtacha {avg}.</p>
+          <p className="muted" style={{ margin: 0 }}>Bemorlar kioskda qoldirgan baholar, kiosk tugmalari kabi uch bo‘limga ajratilgan.</p>
         </div>
         <div className="row" style={{ gap: 10 }}>
           <button className="btn btn-white" onClick={csv} disabled={!list.length}><Icon name="download" size={18} />CSV yuklab olish</button>
@@ -64,6 +82,23 @@ export default function Feedback({ data }) {
             <a className="btn btn-dark" href={data.settings.sheetUrl} target="_blank" rel="noreferrer"><Icon name="external" size={18} />Google Sheets’da ochish</a>
           )}
         </div>
+      </div>
+
+      <div className="fb-tabs" role="tablist" aria-label="Fikrlar bo‘limi">
+        {SECTIONS.map((x) => {
+          const st = tabStat(x.id);
+          return (
+            <button key={x.id} role="tab" aria-selected={cat === x.id} className={"fb-tab tap" + (cat === x.id ? " on" : "")} style={{ "--tab-fg": x.fg }} onClick={() => pick(x.id)}>
+              <span className="fb-tab-icon" style={{ background: x.tint, color: x.fg }}><Icon name={x.icon} size={24} stroke={2} /></span>
+              <span className="stack" style={{ gap: 2, minWidth: 0 }}>
+                <b className="fb-tab-title">{x.label}</b>
+                <span className="muted num" style={{ fontSize: 14, fontWeight: 600 }}>
+                  {st.n ? <>{st.n} ta fikr, <Star size={13} /> {st.avg}</> : "Fikr yo‘q"}
+                </span>
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       <div className="row wrap" style={{ gap: 12 }}>
@@ -79,16 +114,13 @@ export default function Feedback({ data }) {
             </button>
           ))}
         </div>
-        <select className="in" style={{ width: 170 }} value={cat} onChange={(e) => setCat(e.target.value)} aria-label="Bo‘lim">
-          <option value="">Barcha bo‘limlar</option>
-          <option value="doctor">Shifokorlar</option>
-          <option value="nurse">Hamshiralar</option>
-          <option value="clinic">Klinika</option>
-        </select>
-        <select className="in" style={{ width: 220 }} value={staffId} onChange={(e) => setStaffId(e.target.value)} aria-label="Xodim">
-          <option value="">Barcha xodimlar</option>
-          {data.staff.map((p) => <option key={p.id} value={p.id}>{p.uz}</option>)}
-        </select>
+        {cat !== "clinic" && (
+          <select className="in" style={{ width: 240 }} value={staffId} onChange={(e) => setStaffId(e.target.value)} aria-label={sec.who}>
+            <option value="">{cat === "doctor" ? "Barcha shifokorlar" : "Barcha hamshiralar"}</option>
+            {people.map((p) => <option key={p.id} value={p.id}>{p.uz}</option>)}
+          </select>
+        )}
+        <span className="muted" style={{ marginLeft: "auto", fontSize: 14, fontWeight: 600 }}>{list.length} ta fikr, o‘rtacha {avg}</span>
       </div>
 
       <div className="card table-wrap">
@@ -96,7 +128,7 @@ export default function Feedback({ data }) {
           <thead>
             <tr>
               <th style={{ width: "12%" }}>Sana</th>
-              <th style={{ width: "23%" }}>Kim / nima haqida</th>
+              <th style={{ width: "23%" }}>{sec.who}</th>
               <th style={{ width: "14%" }}>Baho</th>
               <th style={{ width: "25%" }}>Sabablar</th>
               <th style={{ width: "26%" }}>Izoh</th>
@@ -107,8 +139,8 @@ export default function Feedback({ data }) {
               const p = byId[f.staffId];
               const { day, time } = fmt(f.createdAt);
               const l = look(f.rating);
-              const who = f.staffName || f.topic || "Klinika";
-              const sub = f.category === "clinic" ? "Klinika" : (f.category === "doctor" ? "Shifokor" : "Hamshira") + (f.direction ? ", " + f.direction.toLowerCase() : "");
+              const who = f.category === "clinic" ? f.topic || "Umumiy" : f.staffName || "—";
+              const sub = f.category === "clinic" ? "Klinika haqida" : p?.roleUz || f.direction || "";
               return (
                 <tr key={f.id} className="top">
                   <td><div className="stack num" style={{ gap: 2 }}><b>{day}</b><span className="muted" style={{ fontSize: 13 }}>{time}, {f.lang === "ru" ? "ruscha" : "o‘zbekcha"}</span></div></td>
@@ -136,10 +168,10 @@ export default function Feedback({ data }) {
         {list.length === 0 && (
           <div className="empty">
             <span className="empty-icon"><Icon name="chat" size={30} /></span>
-            <b>{data.feedback.length ? "Bu filtrlar bo‘yicha fikr topilmadi" : "Hali fikr yo‘q"}</b>
-            <span className="muted">{data.feedback.length ? "Davrni “Hammasi” qiling yoki filtrlarni tozalang." : "Bemorlar kioskda fikr qoldirgach, ular shu yerda ko‘rinadi."}</span>
-            {data.feedback.length > 0 && (
-              <button className="btn btn-soft small" onClick={() => { setPeriod("all"); setStars(0); setCat(""); setStaffId(""); }}>Filtrlarni tozalash</button>
+            <b>{data.feedback.some((f) => f.category === cat) ? "Bu filtrlar bo‘yicha fikr topilmadi" : "“" + sec.label + "” bo‘limida hali fikr yo‘q"}</b>
+            <span className="muted">{data.feedback.some((f) => f.category === cat) ? "Davrni “Hammasi” qiling yoki filtrlarni tozalang." : "Bemorlar kioskda shu tugmani bosib fikr qoldirgach, ular shu yerda ko‘rinadi."}</span>
+            {data.feedback.some((f) => f.category === cat) && (
+              <button className="btn btn-soft small" onClick={() => { setPeriod("all"); setStars(0); setStaffId(""); }}>Filtrlarni tozalash</button>
             )}
           </div>
         )}

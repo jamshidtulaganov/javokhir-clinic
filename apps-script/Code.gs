@@ -2,9 +2,13 @@
  * Clinic feedback — Google Apps Script backend.
  *
  * The Google Sheet this script is bound to is the database (headers in Russian):
- *   Направления  [ID] | Название (на узбекском) | Название (на русском) | [Цвет] | [Порядок]
- *   Сотрудники   [ID] | Врач или медсестра | [ID направления] | Направление | ФИО ×2 | Должность ×2 | Ссылка на фото | [ID фото] | Показывать в киоске (Да/Нет) | Дата добавления
- *   Отзывы       [ID] | Дата и время | Язык пациента | О ком отзыв | [ID сотрудника] | Сотрудник | Направление | Тема | Оценка (1–5) | Звёзды | Что отметил пациент | Комментарий пациента
+ *   Направления          [ID] | Название (на узбекском) | Название (на русском) | [Цвет] | [Порядок]
+ *   Сотрудники           [ID] | Врач или медсестра | [ID направления] | Направление | ФИО ×2 | Должность ×2 | Ссылка на фото | [ID фото] | Показывать в киоске (Да/Нет) | Дата добавления
+ *                        (row order = order on the kiosk)
+ *   Reviews: one sheet per home-page button
+ *   Отзывы о врачах      [ID] | Дата и время | Язык пациента | [ID сотрудника] | Врач | Направление | Оценка (1–5) | Звёзды | Что отметил пациент | Комментарий пациента
+ *   Отзывы о медсёстрах  same, with "Медсестра"
+ *   Отзывы о клинике     [ID] | Дата и время | Язык пациента | Тема | Оценка (1–5) | Звёзды | Что отметил пациент | Комментарий пациента
  *   [..] = hidden technical columns. Don't delete them: the app links rows by these IDs.
  * Settings (admin password, clinic name, timers) live in Script Properties, not in a sheet:
  *   Apps Script → ⚙ Project Settings → Script properties.
@@ -26,12 +30,29 @@ var SHEETS = {
       ["roleUz", "Должность (на узбекском)", 200], ["roleRu", "Должность (на русском)", 200], ["photoUrl", "Ссылка на фото", 230], ["photoId", "ID фото", 120, "h"],
       ["visible", "Показывать в киоске (Да/Нет)", 210], ["createdAt", "Дата добавления", 150]]
   },
-  feedback: {
-    name: "Отзывы", old: "Feedback",
-    cols: [["id", "ID", 90, "h"], ["createdAt", "Дата и время", 140], ["lang", "Язык пациента", 130], ["category", "О ком отзыв", 120], ["staffId", "ID сотрудника", 110, "h"], ["staffName", "Сотрудник", 210],
-      ["direction", "Направление", 170], ["topic", "Тема (отзыв о клинике)", 190], ["rating", "Оценка (1–5)", 110], ["stars", "Звёзды", 110], ["reasons", "Что отметил пациент", 330], ["comment", "Комментарий пациента", 430]]
+  // Reviews: one sheet per home-page button
+  fbDoctor: {
+    name: "Отзывы о врачах",
+    cols: [["id", "ID", 90, "h"], ["createdAt", "Дата и время", 140], ["lang", "Язык пациента", 130], ["staffId", "ID сотрудника", 110, "h"], ["staffName", "Врач", 210],
+      ["direction", "Направление", 170], ["rating", "Оценка (1–5)", 110], ["stars", "Звёзды", 110], ["reasons", "Что отметил пациент", 330], ["comment", "Комментарий пациента", 430]]
+  },
+  fbNurse: {
+    name: "Отзывы о медсёстрах",
+    cols: [["id", "ID", 90, "h"], ["createdAt", "Дата и время", 140], ["lang", "Язык пациента", 130], ["staffId", "ID сотрудника", 110, "h"], ["staffName", "Медсестра", 210],
+      ["direction", "Направление", 170], ["rating", "Оценка (1–5)", 110], ["stars", "Звёзды", 110], ["reasons", "Что отметил пациент", 330], ["comment", "Комментарий пациента", 430]]
+  },
+  fbClinic: {
+    name: "Отзывы о клинике",
+    cols: [["id", "ID", 90, "h"], ["createdAt", "Дата и время", 140], ["lang", "Язык пациента", 130], ["topic", "Тема", 200],
+      ["rating", "Оценка (1–5)", 110], ["stars", "Звёзды", 110], ["reasons", "Что отметил пациент", 330], ["comment", "Комментарий пациента", 430]]
   }
 };
+
+// category code from the kiosk → review sheet
+var FB_SHEET = { doctor: "fbDoctor", nurse: "fbNurse", clinic: "fbClinic" };
+
+// Layout of the old single "Отзывы" sheet (read once by setup() to move its rows into the three sheets)
+var LEGACY_FEEDBACK = { name: "Отзывы", cols: ["id", "createdAt", "lang", "category", "staffId", "staffName", "direction", "topic", "rating", "stars", "reasons", "comment"] };
 
 // Human-readable values written to the sheet ⇄ codes used by the app
 var TYPE_RU = { doctor: "Врач", nurse: "Медсестра" };
@@ -81,19 +102,20 @@ function setup() {
 
   // 2) Sheets with Russian headers (rename old English sheets, keep their rows).
   //    Directions first, so staff rows can get their readable direction name.
-  ["directions", "staff", "feedback"].forEach(function (key) {
+  ["directions", "staff", "fbDoctor", "fbNurse", "fbClinic"].forEach(function (key) {
     var def = SHEETS[key];
     var sh = ss.getSheetByName(def.name);
-    var old = ss.getSheetByName(def.old);
+    var old = def.old ? ss.getSheetByName(def.old) : null;
     if (!sh && old) { old.setName(def.name); sh = old; migrateOldColumns(key, sh); }
     if (!sh) sh = ss.insertSheet(def.name);
-    if (key === "feedback") addStarsColumn(sh);
     var headers = def.cols.map(function (c) { return c[1]; });
     sh.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight("bold").setBackground("#E3F1E8");
     sh.setFrozenRows(1);
     if (key === "staff") refreshStaffDirectionNames();
     formatSheet(key, sh);
   });
+
+  splitLegacyFeedback();
 
   if (rows("directions").length === 0) {
     DEFAULT_DIRECTIONS.forEach(function (d, i) { appendRecord("directions", { id: d[0], uz: d[1], ru: d[2], color: d[3], order: i + 1 }); });
@@ -106,7 +128,49 @@ function setup() {
     var s = ss.getSheetByName(n);
     if (s && ss.getSheets().length > 1 && s.getLastRow() === 0) ss.deleteSheet(s);
   });
-  ss.setActiveSheet(ss.getSheetByName(SHEETS.feedback.name));
+  ss.setActiveSheet(ss.getSheetByName(SHEETS.fbDoctor.name));
+}
+
+/**
+ * Before: one "Отзывы" sheet for everything. Now: three sheets.
+ * Copies every old row into the matching new sheet, checks the count, then removes the old sheet.
+ */
+function splitLegacyFeedback() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var old = ss.getSheetByName(LEGACY_FEEDBACK.name);
+  if (!old) return;
+  var catCode = invert(CATEGORY_RU);
+  var values = old.getLastRow() > 1 ? old.getRange(2, 1, old.getLastRow() - 1, LEGACY_FEEDBACK.cols.length).getValues() : [];
+  var buckets = { fbDoctor: [], fbNurse: [], fbClinic: [] };
+  var moved = 0;
+  values.forEach(function (r) {
+    if (r.join("") === "") return;
+    var o = {};
+    LEGACY_FEEDBACK.cols.forEach(function (k, i) { o[k] = r[i]; });
+    var cat = catCode[o.category] || (["doctor", "nurse", "clinic"].indexOf(o.category) >= 0 ? o.category : "clinic");
+    if (!o.stars) o.stars = starsText(o.rating);
+    buckets[FB_SHEET[cat]].push(toRow(FB_SHEET[cat], o));
+    moved++;
+  });
+  var written = 0;
+  Object.keys(buckets).forEach(function (key) {
+    var list = buckets[key];
+    if (!list.length) return;
+    var sh = sheet(key);
+    sh.getRange(sh.getLastRow() + 1, 1, list.length, list[0].length).setValues(list);
+    written += list.length;
+  });
+  if (written === moved) ss.deleteSheet(old);
+  else throw new Error("Old reviews were not all copied (" + written + " of " + moved + "); the old sheet was kept.");
+}
+
+/** All reviews from the three sheets, each with its category code. */
+function allFeedback() {
+  var out = [];
+  Object.keys(FB_SHEET).forEach(function (cat) {
+    rows(FB_SHEET[cat]).forEach(function (f) { f.category = cat; out.push(f); });
+  });
+  return out.sort(function (a, b) { return asDate(a.createdAt) - asDate(b.createdAt); });
 }
 
 /** v1 sheets had English headers and different columns; rewrite their rows into the new layout. */
@@ -121,11 +185,6 @@ function migrateOldColumns(key, sh) {
       return toRow("staff", { id: get(r, "id"), type: TYPE_RU[get(r, "type")] || get(r, "type"), dir: get(r, "dir"), dirName: "",
         uz: get(r, "uz"), ru: get(r, "ru"), roleUz: get(r, "roleUz"), roleRu: get(r, "roleRu"), photoUrl: get(r, "photoUrl"),
         photoId: get(r, "photoId"), visible: truthy(get(r, "visible")) ? YES : NO, createdAt: asDate(get(r, "createdAt")) });
-    }
-    if (key === "feedback") {
-      return toRow("feedback", { id: get(r, "id"), createdAt: asDate(get(r, "createdAt")), lang: LANG_RU[get(r, "lang")] || get(r, "lang"),
-        category: CATEGORY_RU[get(r, "category")] || get(r, "category"), staffId: get(r, "staffId"), staffName: get(r, "staffName"),
-        direction: get(r, "direction"), topic: get(r, "topic"), rating: get(r, "rating"), stars: starsText(get(r, "rating")), reasons: get(r, "reasons"), comment: get(r, "comment") });
     }
     return toRow(key, { id: get(r, "id"), uz: get(r, "uz"), ru: get(r, "ru"), color: get(r, "color"), order: get(r, "order") });
   });
@@ -173,7 +232,7 @@ function getKiosk() {
   var stats = staffStats();
   var staff = staffList().filter(function (p) { return p.visible; }).map(function (p) { return withStats(p, stats); });
   var sum = 0, n = 0;
-  rows("feedback").forEach(function (f) { var r = Number(f.rating); if (r) { sum += r; n++; } });
+  allFeedback().forEach(function (f) { var r = Number(f.rating); if (r) { sum += r; n++; } });
   return {
     settings: { clinicName: s.clinicName, returnSeconds: Number(s.returnSeconds) || 8, idleSeconds: Number(s.idleSeconds) || 45 },
     directions: directionsList(),
@@ -192,9 +251,9 @@ function submitFeedback(body) {
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    appendRecord("feedback", {
+    appendRecord(FB_SHEET[category], {
       id: Utilities.getUuid(), createdAt: new Date(), lang: LANG_RU[f.lang] || clip(f.lang, 4),
-      category: CATEGORY_RU[category], staffId: person ? person.id : "", staffName: person ? person.uz : "",
+      staffId: person ? person.id : "", staffName: person ? person.uz : "",
       direction: dirName, topic: clip(f.topic, 80), rating: rating, stars: starsText(rating),
       reasons: (Array.isArray(f.reasons) ? f.reasons : []).map(function (r) { return clip(r, 80); }).join(" | "),
       comment: clip(f.comment, 1000)
@@ -227,13 +286,13 @@ function checkToken(token) {
 function getAdmin() {
   var s = readSettings();
   var stats = staffStats();
-  var catCode = invert(CATEGORY_RU), langCode = invert(LANG_RU);
-  var feedback = rows("feedback").map(function (f) {
+  var langCode = invert(LANG_RU);
+  var feedback = allFeedback().map(function (f) {
     return {
       id: String(f.id), createdAt: asDate(f.createdAt).toISOString(),
-      lang: langCode[f.lang] || f.lang, category: catCode[f.category] || f.category,
-      staffId: String(f.staffId), staffName: f.staffName, direction: f.direction,
-      topic: f.topic, rating: Number(f.rating), reasons: f.reasons ? String(f.reasons).split(" | ") : [], comment: f.comment
+      lang: langCode[f.lang] || f.lang, category: f.category,
+      staffId: String(f.staffId || ""), staffName: f.staffName || "", direction: f.direction || "",
+      topic: f.topic || "", rating: Number(f.rating), reasons: f.reasons ? String(f.reasons).split(" | ") : [], comment: f.comment
     };
   }).reverse();
   return {
@@ -439,7 +498,7 @@ function staffList() {
 
 function staffStats() {
   var stats = {};
-  rows("feedback").forEach(function (f) {
+  allFeedback().forEach(function (f) {
     if (!f.staffId) return;
     var r = Number(f.rating);
     if (!r) return;
@@ -482,19 +541,6 @@ function savePhoto(dataUrl, name) {
 function starsText(r) { var n = Math.max(0, Math.min(5, Math.round(Number(r) || 0))); return n ? new Array(n + 1).join("★") + new Array(6 - n).join("☆") : ""; }
 
 /** Older Отзывы sheets had no "Звёзды" column: insert it after "Оценка" and fill it in. */
-function addStarsColumn(sh) {
-  var ratingCol = 9; // I
-  if (sh.getLastColumn() < ratingCol + 1) return;
-  var next = String(sh.getRange(1, ratingCol + 1).getValue());
-  if (next === "Звёзды") return;
-  if (next !== "Причины") return; // unknown layout: leave it alone
-  sh.insertColumnAfter(ratingCol);
-  if (sh.getLastRow() > 1) {
-    var n = sh.getLastRow() - 1;
-    var ratings = sh.getRange(2, ratingCol, n, 1).getValues();
-    sh.getRange(2, ratingCol + 1, n, 1).setValues(ratings.map(function (r) { return [starsText(r[0])]; }));
-  }
-}
 
 /** Column widths, wrapping and formats so the sheet is easy to read. Runs from setup. */
 function formatSheet(key, sh) {
@@ -511,7 +557,7 @@ function formatSheet(key, sh) {
   ["reasons", "comment", "topic", "staffName", "uz", "ru", "roleUz", "roleRu", "dirName", "direction"].forEach(function (k) {
     var c = col(k); if (c) sh.getRange(2, c, rowsN, 1).setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
   });
-  if (col("createdAt")) sh.getRange(2, col("createdAt"), rowsN, 1).setNumberFormat(key === "feedback" ? "dd.MM.yyyy HH:mm" : "dd.MM.yyyy");
+  if (col("createdAt")) sh.getRange(2, col("createdAt"), rowsN, 1).setNumberFormat(key.indexOf("fb") === 0 ? "dd.MM.yyyy HH:mm" : "dd.MM.yyyy");
   if (col("rating")) sh.getRange(2, col("rating"), rowsN, 1).setHorizontalAlignment("center");
   if (col("stars")) sh.getRange(2, col("stars"), rowsN, 1).setFontColor("#E8A100").setFontSize(12);
   sh.getRange(1, 1, 1, cols.length).setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP).setVerticalAlignment("middle");
