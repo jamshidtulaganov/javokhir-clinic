@@ -202,9 +202,9 @@ export default function Kiosk() {
               <h1 className="k-h1">{t.homeTitle}</h1>
             </div>
             <div className="k-home-buttons">
-              <CatButton icon="stetho" tint="var(--tint)" fg="var(--accent)" title={t.home1} onClick={() => pickCat("doctor")} />
-              <CatButton icon="heart" tint="#FCE8DA" fg="#A8481B" title={t.home2} onClick={() => pickCat("nurse")} />
-              <CatButton icon="building" tint="#DCEBFA" fg="#0A78B8" title={t.home3} onClick={() => pickCat("clinic")} />
+              <CatButton icon="stetho" tint="var(--tint)" fg="var(--accent)" title={t.home1} cta={t.rateCta} onClick={() => pickCat("doctor")} />
+              <CatButton icon="heart" tint="#FCE8DA" fg="#A8481B" title={t.home2} cta={t.rateCta} onClick={() => pickCat("nurse")} />
+              <CatButton icon="building" tint="#DCEBFA" fg="#0A78B8" title={t.home3} cta={t.rateCta} onClick={() => pickCat("clinic")} />
             </div>
           </div>
         )}
@@ -355,12 +355,12 @@ export default function Kiosk() {
   );
 }
 
-function CatButton({ icon, tint, fg, title, onClick }) {
+function CatButton({ icon, tint, fg, title, cta, onClick }) {
   return (
     <button className="k-cat tap" onClick={onClick}>
       <span className="k-cat-icon" style={{ background: tint, color: fg }}><Icon name={icon} size={38} stroke={1.9} /></span>
       <span className="k-cat-title">{title}</span>
-      <span className="k-cat-go"><Icon name="arrow" size={26} stroke={2.6} /></span>
+      <span className="k-cat-cta" style={{ background: fg }} aria-hidden="true">{cta}</span>
     </button>
   );
 }
@@ -403,8 +403,9 @@ function KioskSkeleton({ label }) {
           <div className="k-home-buttons">
             {[0, 1, 2].map((i) => (
               <div key={i} className="k-cat sk-card">
-                <span className="sk" style={{ width: 80, height: 80, borderRadius: 24, flex: "none" }} />
-                <span className="sk" style={{ width: "45%", height: 30 }} />
+                <span className="sk" style={{ width: 96, height: 96, borderRadius: 28, flex: "none" }} />
+                <span className="sk" style={{ width: "70%", height: 28 }} />
+                <span className="sk" style={{ width: "55%", height: 52, borderRadius: 26 }} />
               </div>
             ))}
           </div>

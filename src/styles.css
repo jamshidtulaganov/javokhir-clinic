@@ -270,17 +270,34 @@ body:has(.kiosk) { overflow: hidden; }
 .k-person-dir { font-size: 14px; font-weight: 600; color: #6f8a86; }
 .kiosk .k-h1, .kiosk .k-h2, .kiosk .k-h3 { letter-spacing: -0.015em; }
 
-/* Simple home: title + three big buttons, centred */
-.k-home-simple { flex-direction: column; align-items: stretch; justify-content: center; width: 100%; max-width: 880px; margin: 0 auto; gap: clamp(28px, 5dvh, 56px) !important; }
+/* Simple home: title + three big buttons in one row, centred */
+.k-home-simple { flex-direction: column; align-items: stretch; justify-content: center; width: 100%; max-width: 1120px; margin: 0 auto; gap: clamp(28px, 5dvh, 64px) !important; }
 .k-home-head { display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; }
 .k-home-head .k-h1 { font-size: clamp(34px, min(7dvh, 7.6vw), 96px); max-width: 16ch; }
-.k-eyebrow { display: inline-flex; align-items: center; gap: 10px; height: 42px; padding: 0 18px; border-radius: 21px; background: #fff; font-size: clamp(16px, 2.2dvh, 20px); font-weight: 600; box-shadow: 0 1px 2px rgba(16, 49, 47, 0.08); }
+.k-eyebrow { display: inline-flex; align-items: center; gap: 10px; height: 42px; padding: 0 18px; border-radius: 21px; background: #fff; font-size: clamp(16px, 2.2dvh, 22px); font-weight: 600; box-shadow: 0 1px 2px rgba(16, 49, 47, 0.08); }
 .k-eyebrow .dot { width: 10px; height: 10px; }
-.k-home-buttons { display: flex; flex-direction: column; gap: clamp(14px, 2.2dvh, 22px); }
-.k-home-buttons .k-cat { height: clamp(96px, 14dvh, 150px); padding: 0 clamp(20px, 2.4vw, 32px) 0 clamp(16px, 2vw, 24px); border-radius: 32px; }
-.k-home-buttons .k-cat-icon { width: clamp(68px, 10dvh, 100px); height: clamp(68px, 10dvh, 100px); border-radius: 24px; }
-.k-home-buttons .k-cat-title { flex: 1; font-size: clamp(26px, 4.4dvh, 44px); }
-.k-home-buttons .k-cat-go { width: clamp(60px, 8.5dvh, 88px); height: clamp(60px, 8.5dvh, 88px); background: var(--accent); color: #fff; }
+.k-home-buttons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2vw, 28px); }
+.k-home-buttons .k-cat { height: auto; padding: clamp(24px, 4.4dvh, 52px) clamp(14px, 1.6vw, 24px); border-radius: clamp(28px, 3dvh, 44px);
+  flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: clamp(14px, 2.6dvh, 32px); }
+.k-home-buttons .k-cat-icon { width: clamp(76px, 12dvh, 140px); height: clamp(76px, 12dvh, 140px); border-radius: 28%; }
+.k-home-buttons .k-cat-icon svg { width: 50%; height: 50%; }
+.k-home-buttons .k-cat-title { font-size: clamp(22px, min(3.8dvh, 3.4vw), 48px); line-height: 1.15; text-wrap: balance; }
+.k-home-buttons .k-cat-go { width: clamp(52px, 7.5dvh, 92px); height: clamp(52px, 7.5dvh, 92px); background: var(--accent); color: #fff; }
+.k-home-buttons .k-cat-go svg { width: 42%; height: 42%; }
+/* action label at the bottom of each tile, in the tile's own colour */
+.k-home-buttons .k-cat-cta { display: inline-flex; align-items: center; justify-content: center; min-width: 60%; height: clamp(48px, 7dvh, 72px); padding: 0 clamp(18px, 2vw, 32px);
+  border-radius: 999px; color: #fff; font-size: clamp(17px, 2.6dvh, 26px); font-weight: 600; }
+.k-home-buttons .k-cat:active .k-cat-cta { filter: brightness(0.92); }
+/* titles always take two lines' height so the labels line up */
+.k-home-buttons .k-cat-title { min-height: 2.3em; display: flex; align-items: center; justify-content: center; }
+@media (orientation: portrait) {
+  .k-home-simple { gap: clamp(36px, 5dvh, 88px) !important; }
+  .k-home-buttons { gap: clamp(12px, 1.8vw, 24px); }
+  .k-home-buttons .k-cat { height: auto; padding: clamp(30px, 6vw, 72px) clamp(10px, 1.8vw, 24px); gap: clamp(16px, 3.4vw, 44px); border-radius: clamp(28px, 4vw, 48px); }
+  .k-home-buttons .k-cat-icon { width: clamp(76px, 15vw, 190px); height: clamp(76px, 15vw, 190px); }
+  .k-home-buttons .k-cat-title { font-size: clamp(19px, 4vw, 52px); }
+  .k-home-buttons .k-cat-cta { height: clamp(50px, 8.4vw, 104px); font-size: clamp(16px, 3.2vw, 38px); min-width: 74%; }
+}
 
 /* Skeleton loaders */
 .sk { display: block; border-radius: 10px; background: linear-gradient(90deg, #e3ebe9 0%, #eef3f2 40%, #e3ebe9 80%); background-size: 300% 100%; animation: sk 1.3s ease-in-out infinite; }
@@ -297,21 +314,17 @@ body:has(.kiosk) { overflow: hidden; }
 
 /* Simple home on big portrait terminals (1080×1920) */
 @media (orientation: portrait) and (min-width: 1000px) {
-  .k-home-simple { max-width: 960px; gap: 72px !important; }
   .k-eyebrow { height: 60px; padding: 0 28px; border-radius: 30px; font-size: 26px; gap: 14px; }
   .k-eyebrow .dot { width: 14px; height: 14px; }
   .k-home-head .k-h1 { font-size: 92px; }
-  .k-home-buttons { gap: 28px; }
-  .k-home-buttons .k-cat { height: 200px; border-radius: 44px; padding: 0 36px 0 28px; gap: 32px; }
-  .k-home-buttons .k-cat-icon { width: 128px; height: 128px; border-radius: 34px; }
-  .k-home-buttons .k-cat-icon svg { width: 60px; height: 60px; }
-  .k-home-buttons .k-cat-title { font-size: 58px; }
-  .k-home-buttons .k-cat-go { width: 112px; height: 112px; }
-  .k-home-buttons .k-cat-go svg { width: 44px; height: 44px; }
 }
 
 /* Phones (staff testing on mobile) */
 @media (max-width: 640px) {
+  .k-home-buttons { grid-template-columns: 1fr; }
+  .k-home-buttons .k-cat { height: 96px; flex-direction: row; justify-content: flex-start; text-align: left; }
+  .k-home-buttons .k-cat-title { flex: 1; font-size: 22px; min-height: 0; justify-content: flex-start; }
+  .k-home-buttons .k-cat-cta { min-width: 0; height: 44px; font-size: 16px; }
   .kiosk { padding: 16px; }
   .k-dots { display: none; }
   .k-showcase { display: none; }
