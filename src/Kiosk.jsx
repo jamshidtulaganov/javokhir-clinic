@@ -150,7 +150,6 @@ export default function Kiosk() {
         <div className="row" style={{ gap: 14 }}>
           <Logo size={52} />
           <div className="k-brand">{data.settings.clinicName}</div>
-          {isDemo && <span className="demo-tag">DEMO</span>}
         </div>
         {steps > 0 && (
           <div className="k-dots" aria-hidden="true">
