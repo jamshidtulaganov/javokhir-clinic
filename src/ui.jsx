@@ -81,8 +81,7 @@ export function Avatar({ person, size = 44, radius = 14, bg = "#E3F1E8", fg = "#
 
 export function Logo({ size = 44 }) {
   return (
-    <span aria-hidden="true" style={{ flex: "none", width: size, height: size, borderRadius: size * 0.32, background: "var(--accent)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <svg width={size * 0.5} height={size * 0.5} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3.4" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
-    </span>
+    <img src="/logo.png" alt="" width={size} height={size}
+      style={{ flex: "none", display: "block", width: size, height: size, borderRadius: size * 0.32, objectFit: "cover", background: "#fff", boxShadow: "0 1px 2px rgba(16,49,47,0.10)" }} />
   );
 }
