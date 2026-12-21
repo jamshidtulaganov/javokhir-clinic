@@ -2,9 +2,10 @@
  * Clinic feedback — Google Apps Script backend.
  *
  * The Google Sheet this script is bound to is the database (headers in Russian):
- *   Направления  ID | Название (узб.) | Название (рус.) | Цвет | Порядок
- *   Сотрудники   ID | Тип | ID направления | Направление | ФИО (узб.) | ФИО (рус.) | Должность (узб.) | Должность (рус.) | Фото | ID фото | Показывать в киоске | Дата добавления
- *   Отзывы       ID | Дата | Язык | Раздел | ID сотрудника | Сотрудник | Направление | Тема | Оценка | Звёзды | Причины | Комментарий
+ *   Направления  [ID] | Название (на узбекском) | Название (на русском) | Цвет в приложении | Порядок в списке
+ *   Сотрудники   [ID] | Врач или медсестра | [ID направления] | Направление | ФИО ×2 | Должность ×2 | Ссылка на фото | [ID фото] | Показывать в киоске (Да/Нет) | Дата добавления
+ *   Отзывы       [ID] | Дата и время | Язык пациента | О ком отзыв | [ID сотрудника] | Сотрудник | Направление | Тема | Оценка (1–5) | Звёзды | Что отметил пациент | Комментарий пациента
+ *   [..] = hidden technical columns. Don't delete them: the app links rows by these IDs.
  * Settings (admin password, clinic name, timers) live in Script Properties, not in a sheet:
  *   Apps Script → ⚙ Project Settings → Script properties.
  * Staff photos are saved to a Google Drive folder ("Clinic feedback photos").
@@ -17,18 +18,18 @@
 var SHEETS = {
   directions: {
     name: "Направления", old: "Directions",
-    cols: [["id", "ID", 120], ["uz", "Название (узб.)", 200], ["ru", "Название (рус.)", 200], ["color", "Цвет", 90], ["order", "Порядок", 80]]
+    cols: [["id", "ID", 120, "h"], ["uz", "Название (на узбекском)", 220], ["ru", "Название (на русском)", 220], ["color", "Цвет в приложении", 140], ["order", "Порядок в списке", 130]]
   },
   staff: {
     name: "Сотрудники", old: "Staff",
-    cols: [["id", "ID", 100], ["type", "Тип", 100], ["dir", "ID направления", 120], ["dirName", "Направление", 170], ["uz", "ФИО (узб.)", 200], ["ru", "ФИО (рус.)", 200],
-      ["roleUz", "Должность (узб.)", 170], ["roleRu", "Должность (рус.)", 170], ["photoUrl", "Фото", 220], ["photoId", "ID фото", 120],
-      ["visible", "Показывать в киоске", 150], ["createdAt", "Дата добавления", 150]]
+    cols: [["id", "ID", 100, "h"], ["type", "Врач или медсестра", 150], ["dir", "ID направления", 120, "h"], ["dirName", "Направление", 180], ["uz", "ФИО (на узбекском)", 220], ["ru", "ФИО (на русском)", 220],
+      ["roleUz", "Должность (на узбекском)", 200], ["roleRu", "Должность (на русском)", 200], ["photoUrl", "Ссылка на фото", 230], ["photoId", "ID фото", 120, "h"],
+      ["visible", "Показывать в киоске (Да/Нет)", 210], ["createdAt", "Дата добавления", 150]]
   },
   feedback: {
     name: "Отзывы", old: "Feedback",
-    cols: [["id", "ID", 90], ["createdAt", "Дата", 140], ["lang", "Язык", 100], ["category", "Раздел", 100], ["staffId", "ID сотрудника", 110], ["staffName", "Сотрудник", 200],
-      ["direction", "Направление", 160], ["topic", "Тема", 160], ["rating", "Оценка", 80], ["stars", "Звёзды", 110], ["reasons", "Причины", 320], ["comment", "Комментарий", 420]]
+    cols: [["id", "ID", 90, "h"], ["createdAt", "Дата и время", 140], ["lang", "Язык пациента", 130], ["category", "О ком отзыв", 120], ["staffId", "ID сотрудника", 110, "h"], ["staffName", "Сотрудник", 210],
+      ["direction", "Направление", 170], ["topic", "Тема (отзыв о клинике)", 190], ["rating", "Оценка (1–5)", 110], ["stars", "Звёзды", 110], ["reasons", "Что отметил пациент", 330], ["comment", "Комментарий пациента", 430]]
   }
 };
 
@@ -475,7 +476,11 @@ function addStarsColumn(sh) {
 /** Column widths, wrapping and formats so the sheet is easy to read. Runs from setup. */
 function formatSheet(key, sh) {
   var cols = SHEETS[key].cols;
-  cols.forEach(function (c, i) { if (c[2]) sh.setColumnWidth(i + 1, c[2]); });
+  cols.forEach(function (c, i) {
+    if (c[2]) sh.setColumnWidth(i + 1, c[2]);
+    // technical ID columns: hidden from admins, but don't delete them — the app links rows by ID
+    if (c[3] === "h") sh.hideColumns(i + 1); else sh.showColumns(i + 1);
+  });
   var rowsN = Math.max(sh.getMaxRows() - 1, 1);
   var all = sh.getRange(2, 1, rowsN, cols.length);
   all.setVerticalAlignment("top").setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
