@@ -59,11 +59,11 @@ After a submission the kiosk returns home in 8 s, and after 45 s of inactivity �
 
 | Sheet | Columns |
 |---|---|
-| Направления | [ID] · Название (на узбекском) · Название (на русском) · Цвет в приложении · Порядок в списке |
+| Направления | [ID] · Название (на узбекском) · Название (на русском) · [Цвет] · [Порядок] |
 | Сотрудники | [ID] · Врач или медсестра · [ID направления] · Направление · ФИО (на узбекском) · ФИО (на русском) · Должность ×2 · Ссылка на фото · [ID фото] · Показывать в киоске (Да/Нет) · Дата добавления |
 | Отзывы | [ID] · Дата и время · Язык пациента · О ком отзыв · [ID сотрудника] · Сотрудник · Направление · Тема (отзыв о клинике) · Оценка (1–5) · Звёзды · Что отметил пациент · Комментарий пациента |
 
-[..] columns are hidden technical IDs: the app links rows by them, so don't delete them.
+[..] columns are hidden technical columns (IDs, colour, order): the app needs them, so don't delete them. Colours and order are managed in the admin panel.
 Columns are read by position: headers can be renamed, but don't reorder or insert columns.
 Settings live in Script properties: `adminPassword`, `clinicName`, `returnSeconds`, `idleSeconds`, `photoFolderId`.
 
