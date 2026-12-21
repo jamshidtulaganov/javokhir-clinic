@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { resizePhoto } from "../api.js";
 import { Avatar, Icon, Star } from "../ui.jsx";
 
@@ -16,13 +16,42 @@ export default function Staff({ data, run }) {
   const [confirm, setConfirm] = useState(null);
   const [busyId, setBusyId] = useState("");
 
+  // order shown right away after a drop, until the reloaded data arrives
+  const [order, setOrder] = useState(null);
+  useEffect(() => setOrder(null), [data]);
+  const staff = useMemo(() => {
+    if (!order) return data.staff;
+    const byId = Object.fromEntries(data.staff.map((p) => [p.id, p]));
+    return order.map((id) => byId[id]).filter(Boolean);
+  }, [data, order]);
+  const position = useMemo(() => Object.fromEntries(staff.map((p, i) => [p.id, i + 1])), [staff]);
+
   const dirs = useMemo(() => Object.fromEntries(data.directions.map((d) => [d.id, d])), [data]);
   const doctors = data.staff.filter((p) => p.type === "doctor").length;
   const query = q.trim().toLowerCase();
-  const rows = data.staff.filter(
+  const rows = staff.filter(
     (p) => (tab === "all" || p.type === tab) && (!dir || p.dir === dir) &&
       (!query || [p.uz, p.ru, p.roleUz, p.roleRu].join(" ").toLowerCase().includes(query))
   );
+
+  /** Move `id` before/after `targetId` in the full list (works with filters on, too). */
+  const move = async (id, targetId, after) => {
+    if (id === targetId) return;
+    const ids = staff.map((p) => p.id).filter((x) => x !== id);
+    let i = ids.indexOf(targetId);
+    if (i < 0) return;
+    if (after) i += 1;
+    ids.splice(i, 0, id);
+    if (ids.join() === staff.map((p) => p.id).join()) return;
+    setOrder(ids);
+    const p = staff.find((x) => x.id === id);
+    try {
+      await run("reorderStaff", { ids }, p ? p.uz + ": tartib saqlandi" : "Tartib saqlandi");
+    } catch {
+      setOrder(null);
+    }
+  };
+  const drag = useRowDrag(move);
 
   const toggle = async (p) => {
     setBusyId(p.id);
@@ -46,7 +75,7 @@ export default function Staff({ data, run }) {
       <div className="page-head">
         <div className="stack" style={{ gap: 6 }}>
           <h1 className="a-h1">Xodimlar</h1>
-          <p className="muted" style={{ margin: 0 }}>Kioskda bemorlar baholaydigan shifokor va hamshiralar.</p>
+          <p className="muted" style={{ margin: 0 }}>Kioskda xodimlar shu tartibda ko‘rinadi. Tartibni o‘zgartirish uchun <Icon name="grip" size={16} stroke={3.2} style={{ verticalAlign: "-3px" }} /> belgisini sudrang.</p>
         </div>
         <button className="btn btn-accent" onClick={() => setForm({ ...blank })}><Icon name="plus" stroke={2.8} />Xodim qo‘shish</button>
       </div>
@@ -75,6 +104,7 @@ export default function Staff({ data, run }) {
         <table className="t">
           <thead>
             <tr>
+              <th className="t-grip-col" aria-label="Tartib">#</th>
               <th style={{ width: "28%" }}>Xodim</th>
               <th style={{ width: "17%" }}>Yo‘nalish</th>
               <th style={{ width: "11%" }}>Turi</th>
@@ -88,7 +118,19 @@ export default function Staff({ data, run }) {
               const d = dirs[p.dir];
               const ty = TYPE[p.type] || TYPE.doctor;
               return (
-                <tr key={p.id}>
+                <tr key={p.id} data-id={p.id} className={drag.cls(p.id)}>
+                  <td className="t-grip-col">
+                    <button className="grip" aria-label={p.uz + ": tartibni o‘zgartirish (sudrang yoki ↑ ↓ tugmalari)"} title="Sudrab tartibni o‘zgartiring"
+                      onPointerDown={(e) => drag.start(e, p.id)}
+                      onKeyDown={(e) => {
+                        const i = rows.findIndex((x) => x.id === p.id);
+                        if (e.key === "ArrowUp" && i > 0) { e.preventDefault(); move(p.id, rows[i - 1].id, false); }
+                        if (e.key === "ArrowDown" && i < rows.length - 1) { e.preventDefault(); move(p.id, rows[i + 1].id, true); }
+                      }}>
+                      <Icon name="grip" size={18} stroke={3.4} />
+                      <span className="grip-n num">{position[p.id]}</span>
+                    </button>
+                  </td>
                   <th scope="row">
                     <div className="row" style={{ gap: 14 }}>
                       <Avatar person={p} bg={ty.bg} fg={ty.fg} />
@@ -305,4 +347,57 @@ export function Modal({ children, onClose, label, alert, narrow }) {
       </div>
     </div>
   );
+}
+
+/**
+ * Drag rows by their handle with mouse, pen or finger (pointer events).
+ * Shows a line where the row will land; drops call onMove(id, targetId, after).
+ */
+function useRowDrag(onMove) {
+  const [st, setSt] = useState(null); // { id, over, after }
+  const ref = useRef(null);
+  ref.current = st;
+
+  const start = (e, id) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    e.preventDefault();
+    const handle = e.currentTarget;
+    handle.setPointerCapture?.(e.pointerId);
+    setSt({ id, over: null, after: false });
+    let scroll = 0, raf = 0;
+    const tick = () => { if (scroll) window.scrollBy(0, scroll); raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick);
+
+    const onMoveEv = (ev) => {
+      const y = ev.clientY;
+      scroll = y < 90 ? -14 : y > window.innerHeight - 90 ? 14 : 0;
+      const el = document.elementFromPoint(ev.clientX, y);
+      const tr = el && el.closest && el.closest("tr[data-id]");
+      if (!tr) return;
+      const r = tr.getBoundingClientRect();
+      const over = tr.dataset.id, after = y > r.top + r.height / 2;
+      const cur = ref.current;
+      if (!cur || cur.over !== over || cur.after !== after) setSt({ id, over, after });
+    };
+    const end = (ev) => {
+      cancelAnimationFrame(raf);
+      handle.removeEventListener("pointermove", onMoveEv);
+      handle.removeEventListener("pointerup", end);
+      handle.removeEventListener("pointercancel", end);
+      const cur = ref.current;
+      setSt(null);
+      if (ev.type === "pointerup" && cur && cur.over && cur.over !== id) onMove(id, cur.over, cur.after);
+    };
+    handle.addEventListener("pointermove", onMoveEv);
+    handle.addEventListener("pointerup", end);
+    handle.addEventListener("pointercancel", end);
+  };
+
+  const cls = (id) => {
+    if (!st) return undefined;
+    if (st.id === id) return "dragging";
+    if (st.over === id) return st.after ? "drop-after" : "drop-before";
+    return undefined;
+  };
+  return { start, cls, active: !!st };
 }

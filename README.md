@@ -89,3 +89,9 @@ npm run dev
 - Admin login uses one password; sessions last 6 hours. The password is checked inside Apps Script, never shipped to the browser.
 - Photos are resized in the browser to max 800 px before upload and shared as "anyone with the link can view" so the kiosk can show them. If your Google Workspace blocks public link sharing, photos will not load on the kiosk.
 - Apps Script free quotas are far above a single clinic's traffic (thousands of submissions per day).
+
+## Employee order
+
+The kiosk shows employees in the same order as the rows in the **Сотрудники** sheet.
+Change it in the admin panel (drag the ⠿ handle in Xodimlar, or focus it and press ↑ / ↓),
+or move rows in the sheet itself. New employees are added at the end.

@@ -144,7 +144,7 @@ function doPost(e) {
     var action = body.action;
     var publicActions = { getKiosk: getKiosk, submitFeedback: submitFeedback, login: login };
     var adminActions = {
-      getAdmin: getAdmin, saveStaff: saveStaff, deleteStaff: deleteStaff, setVisible: setVisible,
+      getAdmin: getAdmin, saveStaff: saveStaff, deleteStaff: deleteStaff, setVisible: setVisible, reorderStaff: reorderStaff,
       saveDirection: saveDirection, deleteDirection: deleteDirection,
       saveSettings: saveSettings, changePassword: changePassword
     };
@@ -285,6 +285,29 @@ function setVisible(body) {
   p.visible = body.visible ? YES : NO;
   upsert("staff", p);
   return { id: String(p.id), visible: !!body.visible };
+}
+
+/**
+ * Staff order = the row order in the "Сотрудники" sheet (the kiosk shows them top to bottom).
+ * body.ids is the new order; rows not listed keep their relative order at the end.
+ * Admins can also reorder by moving rows in the sheet itself.
+ */
+function reorderStaff(body) {
+  var ids = (body.ids || []).map(String);
+  var sh = sheet("staff");
+  var n = sh.getLastRow() - 1;
+  if (n < 1) return { count: 0 };
+  var width = SHEETS.staff.cols.length;
+  var range = sh.getRange(2, 1, n, width);
+  var values = range.getValues().filter(function (r) { return r.join("") !== ""; });
+  var byId = {};
+  values.forEach(function (r) { byId[String(r[0])] = r; });
+  var out = [], used = {};
+  ids.forEach(function (id) { if (byId[id] && !used[id]) { out.push(byId[id]); used[id] = 1; } });
+  values.forEach(function (r) { if (!used[String(r[0])]) out.push(r); });
+  while (out.length < n) out.push(new Array(width).fill(""));
+  range.setValues(out);
+  return { count: values.length };
 }
 
 function saveDirection(body) {

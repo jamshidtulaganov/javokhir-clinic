@@ -90,7 +90,7 @@ function fail(message, code = "SERVER") {
 export async function mockCall({ action, token, ...b }) {
   await wait(250);
   const db = load();
-  const admin = ["getAdmin", "saveStaff", "deleteStaff", "setVisible", "saveDirection", "deleteDirection", "saveSettings", "changePassword"];
+  const admin = ["getAdmin", "saveStaff", "deleteStaff", "setVisible", "reorderStaff", "saveDirection", "deleteDirection", "saveSettings", "changePassword"];
   if (admin.includes(action) && token !== "demo-token") fail("Sessiya tugadi, qayta kiring", "AUTH");
 
   switch (action) {
@@ -148,6 +148,13 @@ export async function mockCall({ action, token, ...b }) {
       db.staff = db.staff.map((x) => (x.id === b.id ? { ...x, visible: !!b.visible } : x));
       save(db);
       return { id: b.id, visible: !!b.visible };
+    case "reorderStaff": {
+      const pos = new Map((b.ids || []).map((id, i) => [id, i]));
+      const rank = (x, i) => (pos.has(x.id) ? pos.get(x.id) : 1e6 + i);
+      db.staff = db.staff.map((x, i) => [x, rank(x, i)]).sort((a, c) => a[1] - c[1]).map(([x]) => x);
+      save(db);
+      return { count: db.staff.length };
+    }
     case "saveDirection": {
       const d = b.direction;
       const uz = (d.uz || "").trim();
