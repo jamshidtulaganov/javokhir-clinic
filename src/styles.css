@@ -107,7 +107,7 @@ code { background: #eef3f2; padding: 1px 6px; border-radius: 6px; font-size: 0.9
 
 body:has(.kiosk) { overflow: hidden; }
 /* ---------- Kiosk (built for clinic tablets & stand terminals, portrait or landscape) ---------- */
-.kiosk { position: relative; height: 100vh; height: 100dvh; overflow: hidden; overflow: clip; display: flex; flex-direction: column; padding: clamp(16px, 3.2dvh, 40px) clamp(16px, 4vw, 56px); gap: clamp(12px, 2dvh, 24px);
+.kiosk { font-family: "Golos Text", "Manrope", system-ui, sans-serif; position: relative; height: 100vh; height: 100dvh; overflow: hidden; overflow: clip; display: flex; flex-direction: column; padding: clamp(16px, 3.2dvh, 40px) clamp(16px, 4vw, 56px); gap: clamp(12px, 2dvh, 24px);
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; overscroll-behavior: none; }
 .kiosk.center { align-items: center; justify-content: center; }
 .kiosk > :not(.blob) { position: relative; z-index: 1; }
@@ -137,7 +137,7 @@ body:has(.kiosk) { overflow: hidden; }
 .k-photo-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
 .k-photo-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 84px; background: linear-gradient(to top, #0b3a2c 0%, rgba(11, 58, 44, 0.72) 28%, rgba(11, 58, 44, 0) 100%); }
 .k-show-body { position: absolute; left: 28px; right: 28px; top: calc(56% + 4px); bottom: 24px; display: flex; flex-direction: column; gap: 4px; }
-.k-top-label { display: flex; align-items: center; gap: 7px; color: #f6b445; font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.k-top-label { display: flex; align-items: center; gap: 8px; color: #f6b445; font-size: 16px; font-weight: 700; }
 .k-spot { position: absolute; inset: 0 0 auto 0; }
 .k-spot-name { font-size: 26px; font-weight: 800; letter-spacing: -0.015em; line-height: 32px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .k-spot-role { font-size: 15px; font-weight: 600; color: #b9d6c8; }
@@ -264,6 +264,11 @@ body:has(.kiosk) { overflow: hidden; }
   .btn.big { height: 104px; font-size: 32px; border-radius: 30px; padding: 0 44px; }
   .btn.big svg { width: 34px; height: 34px; }
 }
+
+/* who / what is being rated, shown above step titles */
+.k-context { display: inline-flex; align-items: center; min-height: 36px; padding: 0 16px; border-radius: 18px; background: var(--tint); color: var(--accent-dark); font-size: clamp(15px, 2dvh, 20px); font-weight: 700; }
+.k-person-dir { font-size: 14px; font-weight: 600; color: #6f8a86; }
+.kiosk .k-h1, .kiosk .k-h2, .kiosk .k-h3 { letter-spacing: -0.015em; }
 
 /* Phones (staff testing on mobile) */
 @media (max-width: 640px) {

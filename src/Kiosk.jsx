@@ -66,11 +66,15 @@ export default function Kiosk() {
 
   const dirs = useMemo(() => Object.fromEntries((data?.directions || []).map((d) => [d.id, d])), [data]);
   const name = (p) => (lang === "ru" ? p.ru || p.uz : p.uz);
-  const role = (p) => {
-    const r = lang === "ru" ? p.roleRu || p.roleUz : p.roleUz;
+  const dirName = (p) => {
     const d = dirs[p.dir];
-    const dn = d ? (lang === "ru" ? d.ru || d.uz : d.uz) : "";
-    return r ? (dn && r !== dn ? dn + " · " + r : r) : dn;
+    return d ? (lang === "ru" ? d.ru || d.uz : d.uz) : "";
+  };
+  const role = (p) => (lang === "ru" ? p.roleRu || p.roleUz : p.roleUz) || dirName(p);
+  const dirLine = (p) => {
+    const r = lang === "ru" ? p.roleRu || p.roleUz : p.roleUz;
+    const d = dirName(p);
+    return r && d && r !== d ? d : "";
   };
 
   const top = useMemo(() => {
@@ -130,7 +134,7 @@ export default function Kiosk() {
   const steps = { who: 1, rate: 2, reasons: 3 }[s.step] || 0;
   const catName = s.cat ? t.names[s.cat] : "";
   const tail = s.person ? name(s.person) : s.cat === "clinic" && s.topic !== null ? t.topics[s.topic] : "";
-  const crumb = s.step === "who" || !tail ? catName : catName + " · " + tail;
+  const crumb = s.step === "who" || !tail ? catName : t.one[s.cat] + ": " + tail;
 
   if (!data)
     return (
@@ -189,17 +193,16 @@ export default function Kiosk() {
           <div className="k-home">
             <div className="stack" style={{ gap: 30, flex: 1, minWidth: 0 }}>
               <div className="stack" style={{ gap: 14, alignItems: "flex-start" }}>
-                <span className="pill white rise"><span className="dot pulse" />{t.eyebrow}</span>
-                <h1 className="k-h1 rise d1">{t.homeTitle}</h1>
-                <p className="k-sub rise d2">{t.homeSub}</p>
+                <h1 className="k-h1">{t.homeTitle}</h1>
+                <p className="k-sub">{t.homeSub}</p>
               </div>
               <div className="stack" style={{ gap: 14 }}>
-                <CatButton cls="rise d3" icon="stetho" tint="var(--tint)" fg="var(--accent)" title={t.cat1} desc={t.cat1d} onClick={() => pickCat("doctor")} />
-                <CatButton cls="rise d4" icon="heart" tint="#FCE8DA" fg="#A8481B" title={t.cat2} desc={t.cat2d} onClick={() => pickCat("nurse")} />
-                <CatButton cls="rise d5" icon="building" tint="#DCEBFA" fg="#0A78B8" title={t.cat3} desc={t.cat3d} onClick={() => pickCat("clinic")} />
+                <CatButton icon="stetho" tint="var(--tint)" fg="var(--accent)" title={t.cat1} desc={t.cat1d} onClick={() => pickCat("doctor")} />
+                <CatButton icon="heart" tint="#FCE8DA" fg="#A8481B" title={t.cat2} desc={t.cat2d} onClick={() => pickCat("nurse")} />
+                <CatButton icon="building" tint="#DCEBFA" fg="#0A78B8" title={t.cat3} desc={t.cat3d} onClick={() => pickCat("clinic")} />
               </div>
             </div>
-            <aside className="k-showcase pop">
+            <aside className="k-showcase">
               <div className="k-photo">
                 {top.map((p, i) => (
                   <div key={p.id} className="fade" style={{ opacity: i === spotIdx ? 1 : 0, transform: `scale(${i === spotIdx ? 1 : 1.06})` }}>
@@ -210,7 +213,7 @@ export default function Kiosk() {
                 <div className="k-photo-fade" />
               </div>
               <div className="k-show-body">
-                <div className="k-top-label"><Star size={15} color="#F6B445" />{t.topTitle}</div>
+                <div className="k-top-label"><Icon name="award" size={18} stroke={2.2} />{t.topTitle}</div>
                 <div style={{ position: "relative", height: 92 }}>
                   {top.map((p, i) => (
                     <div key={p.id} className="fade k-spot" style={{ opacity: i === spotIdx ? 1 : 0, transform: `translateY(${i === spotIdx ? 0 : 10}px)` }}>
@@ -219,7 +222,7 @@ export default function Kiosk() {
                       <div className="row" style={{ gap: 10, marginTop: 10 }}>
                         <StarMeter value={p.avg} size={20} gap={3} off="rgba(255,255,255,.22)" on="#F6B445" />
                         <b style={{ fontSize: 20 }}>{p.avg.toFixed(1)}</b>
-                        <span className="k-spot-role">· {t.reviews(p.n)}</span>
+                        <span className="k-spot-role">{t.reviews(p.n)}</span>
                       </div>
                     </div>
                   ))}
@@ -243,7 +246,7 @@ export default function Kiosk() {
           <div className="k-step">
             <StepHead crumb={crumb} title={t.who[s.cat]} />
             {dirChips.length > 1 && (
-              <div className="row wrap rise d2" style={{ gap: 8 }}>
+              <div className="row wrap" style={{ gap: 8 }}>
                 <Chip on={!s.dir} onClick={() => go({ dir: "" })}>{t.allDirs}</Chip>
                 {dirChips.map((d) => (
                   <Chip key={d.id} on={s.dir === d.id} onClick={() => go({ dir: d.id })} dot={d.color}>{lang === "ru" ? d.ru || d.uz : d.uz}</Chip>
@@ -253,11 +256,12 @@ export default function Kiosk() {
             {shownPeople.length === 0 && <p className="muted" style={{ fontSize: 20 }}>{t.empty}</p>}
             <div className="k-people">
               {shownPeople.map((p, i) => (
-                <button key={p.id} className="k-person tap rise" style={{ animationDelay: 0.1 + i * 0.04 + "s" }} onClick={() => go({ step: "rate", person: p, rating: 0, picked: [] })}>
+                <button key={p.id} className="k-person tap" onClick={() => go({ step: "rate", person: p, rating: 0, picked: [] })}>
                   <Avatar person={p} size={104} radius={20} />
                   <span className="stack" style={{ gap: 6, minWidth: 0, alignItems: "flex-start" }}>
                     <span className="k-person-name">{name(p)}</span>
                     <span className="k-person-role">{role(p)}</span>
+                    {dirLine(p) && <span className="k-person-dir">{dirLine(p)}</span>}
                     <span className="row" style={{ gap: 8 }}>
                       {p.n ? (<><StarMeter value={p.avg} /><b>{p.avg.toFixed(1)}</b><span className="muted" style={{ fontSize: 14 }}>({p.n})</span></>) : <span className="muted" style={{ fontSize: 14 }}>{t.noReviews}</span>}
                     </span>
@@ -273,7 +277,7 @@ export default function Kiosk() {
             <StepHead crumb={crumb} title={t.who.clinic} />
             <div className="k-topics">
               {t.topics.map((label, i) => (
-                <button key={i} className="k-topic tap rise" style={{ animationDelay: 0.12 + i * 0.04 + "s" }} onClick={() => go({ step: "rate", topic: i, person: null, rating: 0, picked: [] })}>
+                <button key={i} className="k-topic tap" onClick={() => go({ step: "rate", topic: i, person: null, rating: 0, picked: [] })}>
                   <span>{label}</span>
                   <span className="k-topic-go"><Icon name="chevron" size={18} stroke={3} /></span>
                 </button>
@@ -285,7 +289,7 @@ export default function Kiosk() {
         {s.step === "rate" && (
           <div className="k-rate">
             {s.person && (
-              <div className="k-person-card pop">
+              <div className="k-person-card">
                 <Avatar person={s.person} size={260} radius={22} />
                 <div className="stack" style={{ gap: 6, padding: "0 6px 6px" }}>
                   <div className="k-person-name" style={{ fontSize: 24 }}>{name(s.person)}</div>
@@ -294,9 +298,9 @@ export default function Kiosk() {
               </div>
             )}
             <div className="stack" style={{ gap: 22, alignItems: s.person ? "flex-start" : "center" }}>
-              <span className="pill tint rise">{crumb}</span>
-              <h1 className="k-h2 rise d1">{t.rateTitle}</h1>
-              <div className="row rise d2" style={{ gap: 10 }}>
+              <span className="k-context">{crumb}</span>
+              <h1 className="k-h2">{t.rateTitle}</h1>
+              <div className="row" style={{ gap: 10 }}>
                 {[1, 2, 3, 4, 5].map((n) => {
                   const on = n <= s.rating;
                   return (
@@ -318,10 +322,10 @@ export default function Kiosk() {
             <div className="row" style={{ gap: 20 }}>
               {s.person && <Avatar person={s.person} size={84} radius={42} />}
               <div className="stack" style={{ gap: 8, alignItems: "flex-start" }}>
-                <span className="pill tint rise">{crumb}</span>
+                <span className="k-context">{crumb}</span>
                 <div className="row wrap" style={{ gap: 18, alignItems: "baseline" }}>
-                  <h1 className="k-h3 rise d1">{s.rating >= 4 ? t.posTitle : t.negTitle}</h1>
-                  <p className="muted rise d2" style={{ margin: 0, fontSize: 18 }}>{t.multi}</p>
+                  <h1 className="k-h3">{s.rating >= 4 ? t.posTitle : t.negTitle}</h1>
+                  <p className="muted" style={{ margin: 0, fontSize: 18 }}>{t.multi}</p>
                 </div>
               </div>
             </div>
@@ -329,7 +333,7 @@ export default function Kiosk() {
               {reasons.map((label, i) => {
                 const on = s.picked.includes(i);
                 return (
-                  <button key={i} className={"k-reason tap rise" + (on ? " on" : "")} aria-pressed={on} style={{ animationDelay: 0.12 + i * 0.04 + "s" }}
+                  <button key={i} className={"k-reason tap" + (on ? " on" : "")} aria-pressed={on}
                     onClick={() => go({ picked: on ? s.picked.filter((x) => x !== i) : [...s.picked, i] })}>
                     <span className="k-check"><Icon name="check" size={14} stroke={3.6} style={{ opacity: on ? 1 : 0 }} /></span>
                     <span>{label}</span>
@@ -337,7 +341,7 @@ export default function Kiosk() {
                 );
               })}
             </div>
-            <label className="stack rise d4" style={{ gap: 8 }}>
+            <label className="stack" style={{ gap: 8 }}>
               <span className="muted" style={{ fontSize: 16, fontWeight: 700 }}>{t.commentLabel}</span>
               <textarea className="k-comment" rows={2} maxLength={1000} value={s.comment} placeholder={t.commentPh} onChange={(e) => go({ comment: e.target.value })} />
             </label>
@@ -348,12 +352,11 @@ export default function Kiosk() {
         {s.step === "thanks" && (
           <div className="k-thanks">
             <div className="k-done pop"><svg aria-hidden="true" width="68" height="68" viewBox="0 0 48 48" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"><path className="draw" d="M12 25l9 9 16-18" /></svg></div>
-            <h1 className="k-h1 rise d2" style={{ fontSize: 60, marginTop: 16 }}>{t.thanks}</h1>
-            <p className="k-sub rise d3" style={{ maxWidth: 580, textAlign: "center" }}>{t.thanksSub}</p>
-            <div className="row rise d4" style={{ gap: 24, marginTop: 16 }}>
-              <span className="row muted" style={{ gap: 12, fontSize: 17, fontWeight: 600 }}>
-                <span className="k-count">{left}</span>
-                {t.returning}
+            <h1 className="k-h1" style={{ fontSize: 60, marginTop: 16 }}>{t.thanks}</h1>
+            <p className="k-sub" style={{ maxWidth: 580, textAlign: "center" }}>{t.thanksSub}</p>
+            <div className="row" style={{ gap: 24, marginTop: 16 }}>
+              <span className="row muted" style={{ gap: 12, fontSize: 18, fontWeight: 600 }} aria-live="polite">
+                {t.returning(left)}
               </span>
               <button className="btn btn-white" onClick={home}>{t.again}</button>
             </div>
@@ -368,8 +371,8 @@ export default function Kiosk() {
             <button className="btn btn-white big" onClick={() => go({ step: "rate", person: null, rating: 0, picked: [] })}>{t.unknown}</button>
           )}
           {s.step === "reasons" && (
-            <button className="btn btn-accent big pop" onClick={send} disabled={sending}>
-              {sending ? t.sending : t.send}<Icon name="arrow" size={24} stroke={2.6} />
+            <button className="btn btn-accent big" onClick={send} disabled={sending}>
+              {sending ? t.sending : t.send}
             </button>
           )}
         </footer>
@@ -378,15 +381,15 @@ export default function Kiosk() {
   );
 }
 
-function CatButton({ icon, tint, fg, title, desc, onClick, cls }) {
+function CatButton({ icon, tint, fg, title, desc, onClick }) {
   return (
-    <button className={"k-cat tap " + cls} onClick={onClick}>
+    <button className="k-cat tap" onClick={onClick}>
       <span className="k-cat-icon" style={{ background: tint, color: fg }}><Icon name={icon} size={34} stroke={1.9} /></span>
       <span className="stack" style={{ gap: 4, flex: 1, minWidth: 0 }}>
         <span className="k-cat-title">{title}</span>
         <span className="k-cat-desc">{desc}</span>
       </span>
-      <span className="k-cat-go"><Icon name="arrow" size={22} stroke={2.6} className="nudge" /></span>
+      <span className="k-cat-go" style={{ background: tint, color: fg }}><Icon name="chevron" size={24} stroke={2.8} /></span>
     </button>
   );
 }
@@ -394,8 +397,8 @@ function CatButton({ icon, tint, fg, title, desc, onClick, cls }) {
 function StepHead({ crumb, title }) {
   return (
     <div className="stack" style={{ gap: 10, alignItems: "flex-start" }}>
-      <span className="pill tint rise">{crumb}</span>
-      <h1 className="k-h3 rise d1">{title}</h1>
+      <span className="k-context">{crumb}</span>
+      <h1 className="k-h3">{title}</h1>
     </div>
   );
 }
