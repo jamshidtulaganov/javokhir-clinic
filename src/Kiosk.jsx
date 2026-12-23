@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { call, isDemo } from "./api.js";
 import { copy, toUz } from "./i18n.js";
 import { Avatar, Icon, Logo, Star, StarMeter, STAR } from "./ui.jsx";
+import { useReveal } from "./motion.js";
 
 const START = { step: "home", cat: null, person: null, topic: null, rating: 0, picked: [], comment: "", dir: "" };
 
@@ -70,6 +71,11 @@ export default function Kiosk() {
   }, [left, s.step, home]);
 
   useEffect(() => () => clearTimeout(advance.current), []);
+
+  // scroll animations: cards rise in as they scroll into view
+  useReveal(".k-home-buttons .k-cat", [s.step, !!data], { y: 34, stagger: 0.08 });
+  useReveal(".k-people .k-person", [s.step, s.cat, s.dir, lang, !!data], { scroller: ".k-people", stagger: 0.05 });
+  useReveal(".k-topics .k-topic, .k-reasons .k-reason", [s.step, s.rating, lang, !!data], { scroller: ".k-main", y: 18, stagger: 0.04 });
 
   const dirs = useMemo(() => Object.fromEntries((data?.directions || []).map((d) => [d.id, d])), [data]);
   const name = (p) => (lang === "ru" ? p.ru || p.uz : p.uz);

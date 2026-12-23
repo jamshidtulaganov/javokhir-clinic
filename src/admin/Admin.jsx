@@ -3,6 +3,7 @@ import { call, getToken, setToken, isDemo } from "../api.js";
 import { navigate } from "../App.jsx";
 import { Icon, Logo } from "../ui.jsx";
 import Login from "./Login.jsx";
+import { useReveal } from "../motion.js";
 import Staff from "./Staff.jsx";
 import Feedback from "./Feedback.jsx";
 import Stats from "./Stats.jsx";
@@ -67,6 +68,9 @@ export default function Admin({ path }) {
     [load, flash, logout]
   );
 
+  // scroll animations: cards and table rows rise in as they scroll into view
+  useReveal(".content .card:not(.table-wrap), .content .t tbody tr, .content .fb-tab, .content .kpi", [path, data, token]);
+
   if (!token)
     return (
       <Login
@@ -83,14 +87,14 @@ export default function Admin({ path }) {
   return (
     <div className="admin">
       <nav className="side" aria-label="Asosiy menyu">
-        <div className="row" style={{ gap: 12, padding: "0 8px" }}>
+        <div className="row side-brand" style={{ gap: 12, padding: "0 8px" }}>
           <Logo size={44} />
           <div className="stack" style={{ gap: 2 }}>
             {data ? <b style={{ fontSize: 16, fontWeight: 700, lineHeight: 1.25 }}>{data.settings.clinicName}</b> : <span className="sk" style={{ width: 140, height: 18 }} />}
             <span className="muted" style={{ fontSize: 13, fontWeight: 700 }}>Admin panel</span>
           </div>
         </div>
-        <div className="stack" style={{ gap: 4 }}>
+        <div className="stack side-nav" style={{ gap: 4 }}>
           {NAV.map(([href, icon, label]) => (
             <a key={href} href={href} className={"nav-item tap" + (page === href ? " on" : "")} aria-current={page === href ? "page" : undefined}
               onClick={(e) => { e.preventDefault(); navigate(href); }}>
@@ -99,9 +103,9 @@ export default function Admin({ path }) {
             </a>
           ))}
         </div>
-        <div className="stack" style={{ gap: 8, marginTop: "auto" }}>
-          <a href="/" target="_blank" rel="noreferrer" className="nav-item outline tap"><Icon name="monitor" /><span>Kioskni ochish</span></a>
-          <button className="nav-item tap muted" onClick={logout}><Icon name="logout" /><span>Chiqish</span></button>
+        <div className="stack side-foot" style={{ gap: 8, marginTop: "auto" }}>
+          <a href="/" target="_blank" rel="noreferrer" className="nav-item outline tap" aria-label="Kioskni ochish"><Icon name="monitor" /><span>Kioskni ochish</span></a>
+          <button className="nav-item tap muted" onClick={logout} aria-label="Chiqish"><Icon name="logout" /><span>Chiqish</span></button>
         </div>
       </nav>
 

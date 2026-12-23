@@ -101,7 +101,7 @@ export default function Staff({ data, run }) {
       </div>
 
       <div className="card table-wrap">
-        <table className="t">
+        <table className="t t-staff">
           <thead>
             <tr>
               <th className="t-grip-col" aria-label="Tartib">#</th>
@@ -119,7 +119,7 @@ export default function Staff({ data, run }) {
               const ty = TYPE[p.type] || TYPE.doctor;
               return (
                 <tr key={p.id} data-id={p.id} className={drag.cls(p.id)}>
-                  <td className="t-grip-col">
+                  <td className="t-grip-col c-grip">
                     <button className="grip" aria-label={p.uz + ": tartibni o‘zgartirish (sudrang yoki ↑ ↓ tugmalari)"} title="Sudrab tartibni o‘zgartiring"
                       onPointerDown={(e) => drag.start(e, p.id)}
                       onKeyDown={(e) => {
@@ -131,7 +131,7 @@ export default function Staff({ data, run }) {
                       <span className="grip-n num">{position[p.id]}</span>
                     </button>
                   </td>
-                  <th scope="row">
+                  <th scope="row" className="c-who">
                     <div className="row" style={{ gap: 14 }}>
                       <Avatar person={p} bg={ty.bg} fg={ty.fg} />
                       <div className="stack" style={{ gap: 2, minWidth: 0 }}>
@@ -140,21 +140,21 @@ export default function Staff({ data, run }) {
                       </div>
                     </div>
                   </th>
-                  <td><span className="row" style={{ gap: 8, fontWeight: 700 }}><span className="dot" style={{ background: d?.color || "#B9CBC8" }} />{d?.uz || "—"}</span></td>
-                  <td><span className="tag" style={{ background: ty.bg, color: ty.fg }}>{ty.label}</span></td>
-                  <td>
+                  <td className="c-dir"><span className="row" style={{ gap: 8, fontWeight: 700 }}><span className="dot" style={{ background: d?.color || "#B9CBC8" }} />{d?.uz || "—"}</span></td>
+                  <td className="c-type"><span className="tag" style={{ background: ty.bg, color: ty.fg }}>{ty.label}</span></td>
+                  <td className="c-rate">
                     <span className="row num" style={{ gap: 8 }}>
                       <Star size={18} /><b style={{ fontSize: 16 }}>{p.n ? p.avg.toFixed(1) : "—"}</b>
                       <span className="muted" style={{ fontSize: 14 }}>{p.n ? p.n + " ta fikr" : "Hali fikr yo‘q"}</span>
                     </span>
                   </td>
-                  <td>
+                  <td className="c-vis">
                     <span className="row" style={{ gap: 10 }}>
                       <Switch on={p.visible} disabled={busyId === p.id} onClick={() => toggle(p)} label={p.uz + ": kioskda ko‘rsatish"} />
                       <span style={{ fontSize: 14, fontWeight: 700, color: p.visible ? "var(--ink)" : "var(--muted)" }}>{p.visible ? "Ko‘rinadi" : "Yashirin"}</span>
                     </span>
                   </td>
-                  <td>
+                  <td className="c-act">
                     <span className="row" style={{ gap: 8, justifyContent: "flex-end" }}>
                       <button className="icon-btn soft" aria-label={p.uz + ": tahrirlash"} onClick={() => setForm({ ...blank, ...p, photo: "" })}><Icon name="edit" size={18} /></button>
                       <button className="icon-btn danger" aria-label={p.uz + ": o‘chirish"} onClick={() => setConfirm(p)}><Icon name="trash" size={18} /></button>

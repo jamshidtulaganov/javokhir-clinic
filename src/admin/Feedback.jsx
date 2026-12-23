@@ -107,7 +107,7 @@ export default function Feedback({ data }) {
             <button key={id} className={period === id ? "on" : ""} aria-pressed={period === id} onClick={() => setPeriod(id)}>{l}</button>
           ))}
         </div>
-        <div className="row" style={{ gap: 6 }} role="group" aria-label="Baho bo‘yicha">
+        <div className="row star-chips" style={{ gap: 6 }} role="group" aria-label="Baho bo‘yicha">
           {[0, 5, 4, 3, 2, 1].map((n) => (
             <button key={n} className={"chip tap" + (stars === n ? " dark" : "")} aria-pressed={stars === n} onClick={() => setStars(n)}>
               {n ? n : "Barcha baholar"}{n > 0 && <Star size={15} />}
@@ -124,7 +124,7 @@ export default function Feedback({ data }) {
       </div>
 
       <div className="card table-wrap">
-        <table className="t" style={{ minWidth: 980 }}>
+        <table className="t t-fb" style={{ minWidth: 980 }}>
           <thead>
             <tr>
               <th style={{ width: "12%" }}>Sana</th>
@@ -143,8 +143,8 @@ export default function Feedback({ data }) {
               const sub = f.category === "clinic" ? "Klinika haqida" : p?.roleUz || f.direction || "";
               return (
                 <tr key={f.id} className="top">
-                  <td><div className="stack num" style={{ gap: 2 }}><b>{day}</b><span className="muted" style={{ fontSize: 13 }}>{time}, {f.lang === "ru" ? "ruscha" : "o‘zbekcha"}</span></div></td>
-                  <th scope="row">
+                  <td className="c-date"><div className="stack num" style={{ gap: 2 }}><b>{day}</b><span className="muted" style={{ fontSize: 13 }}>{time}, {f.lang === "ru" ? "ruscha" : "o‘zbekcha"}</span></div></td>
+                  <th scope="row" className="c-who">
                     <div className="row" style={{ gap: 12 }}>
                       {f.category === "clinic" ? (
                         <span className="mini-icon" style={{ background: "#DCEBFA", color: "#0A78B8" }}><Icon name="building" size={20} stroke={2} /></span>
@@ -157,9 +157,9 @@ export default function Feedback({ data }) {
                       </div>
                     </div>
                   </th>
-                  <td><span className="tag" style={{ background: l[0], color: l[1], fontSize: 14 }}><Star size={14} color="currentColor" />{f.rating} {FACES[f.rating - 1].toLowerCase()}</span></td>
-                  <td><span className="row wrap" style={{ gap: 6 }}>{f.reasons.filter(Boolean).map((r, i) => <span key={i} className="reason-chip" style={{ background: l[2] }}>{r}</span>)}</span></td>
-                  <td style={{ fontSize: 14, lineHeight: 1.45, color: f.comment ? "var(--ink)" : "#6F8A86" }}>{f.comment || "Izoh yo‘q"}</td>
+                  <td className="c-rate"><span className="tag" style={{ background: l[0], color: l[1], fontSize: 14 }}><Star size={14} color="currentColor" />{f.rating} {FACES[f.rating - 1].toLowerCase()}</span></td>
+                  <td className="c-reasons"><span className="row wrap" style={{ gap: 6 }}>{f.reasons.filter(Boolean).map((r, i) => <span key={i} className="reason-chip" style={{ background: l[2] }}>{r}</span>)}</span></td>
+                  <td className="c-comment" style={{ fontSize: 14, lineHeight: 1.45, color: f.comment ? "var(--ink)" : "#6F8A86" }}>{f.comment || "Izoh yo‘q"}</td>
                 </tr>
               );
             })}
