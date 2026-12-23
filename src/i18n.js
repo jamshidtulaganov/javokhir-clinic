@@ -12,6 +12,8 @@ export const copy = {
     who: { doctor: "Qaysi shifokor qabulida bo‘ldingiz?", nurse: "Sizga qaysi hamshira xizmat ko‘rsatdi?", clinic: "Nima haqida aytmoqchisiz?" },
     topics: ["Qabulxona", "Navbat va kutish", "Tozalik", "Narxlar", "Qulaylik", "Ish vaqti", "To‘lov", "Boshqa"],
     allDirs: "Barchasi",
+    allDirsLong: "Barcha yo‘nalishlar",
+    dirLabel: "Yo‘nalish",
     unknown: "Eslay olmayman",
     reviews: (n) => n + " ta fikr",
     noReviews: "Hali fikr yo‘q",
@@ -57,6 +59,8 @@ export const copy = {
     who: { doctor: "У какого врача вы были на приёме?", nurse: "Какая медсестра вас обслуживала?", clinic: "О чём хотите рассказать?" },
     topics: ["Регистратура", "Очередь и ожидание", "Чистота", "Цены", "Комфорт", "Часы работы", "Оплата", "Другое"],
     allDirs: "Все",
+    allDirsLong: "Все направления",
+    dirLabel: "Направление",
     unknown: "Не помню",
     reviews: (n) => {
       const a = n % 10, b = n % 100;

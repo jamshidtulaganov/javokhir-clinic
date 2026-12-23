@@ -219,7 +219,20 @@ export default function Kiosk() {
           <div className="k-step">
             <StepHead crumb={crumb} title={t.who[s.cat]} />
             {dirChips.length > 1 && (
-              <div className="row wrap" style={{ gap: 8 }}>
+              /* phones: one dropdown instead of a long wall of chips */
+              <label className="k-dir-select">
+                <span className="k-dir-dot" style={{ background: s.dir ? dirs[s.dir]?.color : "transparent", borderColor: s.dir ? "transparent" : "#9AB0AC" }} aria-hidden="true" />
+                <select value={s.dir} aria-label={t.dirLabel} onChange={(e) => go({ dir: e.target.value })}>
+                  <option value="">{t.allDirsLong} ({people.length})</option>
+                  {dirChips.map((d) => (
+                    <option key={d.id} value={d.id}>{(lang === "ru" ? d.ru || d.uz : d.uz) + " (" + people.filter((p) => p.dir === d.id).length + ")"}</option>
+                  ))}
+                </select>
+                <Icon name="chevron" size={20} stroke={2.6} className="k-dir-chev" />
+              </label>
+            )}
+            {dirChips.length > 1 && (
+              <div className="row wrap k-dir-chips" style={{ gap: 8 }}>
                 <Chip on={!s.dir} onClick={() => go({ dir: "" })}>{t.allDirs}</Chip>
                 {dirChips.map((d) => (
                   <Chip key={d.id} on={s.dir === d.id} onClick={() => go({ dir: d.id })} dot={d.color}>{lang === "ru" ? d.ru || d.uz : d.uz}</Chip>
