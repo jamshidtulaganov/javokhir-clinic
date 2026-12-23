@@ -407,24 +407,24 @@ function KioskSkeleton({ label }) {
     <div className="kiosk" aria-busy="true" aria-label={label}>
       <header className="k-top">
         <div className="row" style={{ gap: 14 }}>
-          <span className="sk" style={{ width: 52, height: 52, borderRadius: "50%" }} />
-          <span className="sk" style={{ width: 220, height: 24 }} />
+          <span className="sk sk-logo" style={{ width: 52, height: 52, borderRadius: "50%" }} />
+          <span className="sk sk-name" style={{ width: 220, height: 24 }} />
         </div>
-        <span className="sk" style={{ width: 132, height: 52, borderRadius: 16 }} />
+        <span className="sk sk-lang" style={{ width: 132, height: 52, borderRadius: 16 }} />
       </header>
       <main className="k-main">
         <div className="k-home k-home-simple">
           <div className="k-home-head">
-            <span className="sk" style={{ width: 240, height: 42, borderRadius: 21 }} />
-            <span className="sk" style={{ width: "70%", height: 56 }} />
-            <span className="sk" style={{ width: "50%", height: 56 }} />
+            <span className="sk sk-eyebrow" style={{ width: 240, height: 42, borderRadius: 21 }} />
+            <span className="sk sk-line" style={{ width: "70%", height: 56 }} />
+            <span className="sk sk-line" style={{ width: "50%", height: 56 }} />
           </div>
           <div className="k-home-buttons">
             {[0, 1, 2].map((i) => (
               <div key={i} className="k-cat sk-card">
-                <span className="sk" style={{ width: 96, height: 96, borderRadius: 28, flex: "none" }} />
-                <span className="sk" style={{ width: "70%", height: 28 }} />
-                <span className="sk" style={{ width: "55%", height: 52, borderRadius: 26 }} />
+                <span className="sk sk-icon" style={{ width: 96, height: 96, borderRadius: 28, flex: "none" }} />
+                <span className="sk sk-title" style={{ width: "70%", height: 28 }} />
+                <span className="sk sk-pill" style={{ width: "55%", height: 52, borderRadius: 26 }} />
               </div>
             ))}
           </div>

@@ -592,3 +592,28 @@ body:has(tr.dragging) { cursor: grabbing; user-select: none; }
   .k-dir-dot { position: absolute; left: 18px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid; pointer-events: none; }
   .k-dir-chev { position: absolute; right: 16px; transform: rotate(90deg); color: var(--muted); pointer-events: none; }
 }
+
+/* skeletons sized like the real phone layout */
+@media (max-width: 640px) {
+  .kiosk[aria-busy] .sk-logo { width: 40px !important; height: 40px !important; }
+  .kiosk[aria-busy] .sk-name { width: 150px !important; height: 18px !important; }
+  .kiosk[aria-busy] .sk-lang { width: 104px !important; height: 44px !important; }
+  .kiosk[aria-busy] .k-home-head { align-items: center; gap: 12px; }
+  .kiosk[aria-busy] .sk-eyebrow { width: 210px !important; height: 36px !important; }
+  .kiosk[aria-busy] .sk-line { width: 88% !important; height: 34px !important; }
+  .kiosk[aria-busy] .sk-line + .sk-line { width: 70% !important; }
+  .kiosk[aria-busy] .k-cat { padding: 0 16px; gap: 14px; }
+  .kiosk[aria-busy] .sk-icon { width: 64px !important; height: 64px !important; border-radius: 18px !important; }
+  .kiosk[aria-busy] .sk-title { flex: 1; width: auto !important; height: 22px !important; }
+  .kiosk[aria-busy] .sk-pill { flex: none; width: 96px !important; height: 44px !important; border-radius: 22px !important; }
+}
+@media (max-width: 720px) {
+  .sk-kpis { display: none !important; }
+  .page[aria-busy] .sk-btn { width: 100% !important; height: 52px !important; }
+  .sk-list { padding: 0 !important; background: transparent !important; box-shadow: none !important; border: 0 !important; display: flex; flex-direction: column; gap: 10px; }
+  .sk-row { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 14px 12px !important; border-bottom: 1px solid var(--line) !important; }
+  .sk-row .sk-l1 { width: 60% !important; }
+  .sk-row .sk-l2 { width: 40% !important; }
+  .sk-row .sk-col { display: none; }
+  .sk-row .sk-col:last-child { display: block; width: 44px !important; height: 44px !important; border-radius: 14px; }
+}

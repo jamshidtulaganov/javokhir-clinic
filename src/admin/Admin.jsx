@@ -147,9 +147,9 @@ function AdminSkeleton() {
           <span className="sk" style={{ width: 220, height: 36 }} />
           <span className="sk" style={{ width: "min(520px, 80%)", height: 18 }} />
         </div>
-        <span className="sk" style={{ width: 170, height: 50, borderRadius: 16 }} />
+        <span className="sk sk-btn" style={{ width: 170, height: 50, borderRadius: 16 }} />
       </div>
-      <div className="kpis">
+      <div className="kpis sk-kpis">
         {[0, 1, 2, 3].map((i) => (
           <div key={i} className="card kpi">
             <span className="sk" style={{ width: "55%", height: 14 }} />
@@ -157,16 +157,16 @@ function AdminSkeleton() {
           </div>
         ))}
       </div>
-      <div className="card" style={{ padding: "8px 20px" }}>
+      <div className="card sk-list" style={{ padding: "8px 20px" }}>
         {[0, 1, 2, 3, 4, 5].map((i) => (
-          <div key={i} className="row" style={{ gap: 14, padding: "14px 0", borderBottom: i < 5 ? "1px solid #EEF3F2" : 0 }}>
+          <div key={i} className="row sk-row" style={{ gap: 14, padding: "14px 0", borderBottom: i < 5 ? "1px solid #EEF3F2" : 0 }}>
             <span className="sk" style={{ width: 44, height: 44, borderRadius: 14, flex: "none" }} />
             <span className="stack" style={{ gap: 8, flex: 1 }}>
-              <span className="sk" style={{ width: "30%", height: 16 }} />
-              <span className="sk" style={{ width: "20%", height: 12 }} />
+              <span className="sk sk-l1" style={{ width: "30%", height: 16 }} />
+              <span className="sk sk-l2" style={{ width: "20%", height: 12 }} />
             </span>
-            <span className="sk" style={{ width: "14%", height: 16 }} />
-            <span className="sk" style={{ width: "12%", height: 16 }} />
+            <span className="sk sk-col" style={{ width: "14%", height: 16 }} />
+            <span className="sk sk-col" style={{ width: "12%", height: 16 }} />
           </div>
         ))}
       </div>
