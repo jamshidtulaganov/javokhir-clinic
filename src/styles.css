@@ -630,3 +630,23 @@ body:has(tr.dragging) { cursor: grabbing; user-select: none; }
   .sk-row .sk-col { display: none; }
   .sk-row .sk-col:last-child { display: block; width: 44px !important; height: 44px !important; border-radius: 14px; }
 }
+
+/* full-check fixes */
+@media (max-width: 640px) {
+  .k-home-buttons { grid-template-columns: minmax(0, 1fr); }
+  .k-home-buttons .k-cat { min-width: 0; width: 100%; gap: 14px; padding: 0 14px; }
+  .k-home-buttons .k-cat-title { min-width: 0; }
+}
+@media (max-width: 400px) {
+  .k-home-buttons .k-cat-icon { width: 56px; height: 56px; border-radius: 16px; }
+  .k-home-buttons .k-cat-title { font-size: 19px; }
+  .k-home-buttons .k-cat-cta { padding: 0 14px; font-size: 15px; }
+}
+@media (max-width: 720px) {
+  .t-staff .c-grip .grip { width: 40px; align-items: center; }
+  .switch { position: relative; }
+  .switch::before { content: ""; position: absolute; inset: -8px -6px; }
+}
+@media (max-width: 340px) {
+  .k-home-buttons .k-cat-cta { display: none; }
+}
