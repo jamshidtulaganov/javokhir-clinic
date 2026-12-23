@@ -498,7 +498,7 @@ body:has(tr.dragging) { cursor: grabbing; user-select: none; }
   .k-star { width: 56px; height: 56px; border-radius: 16px; }
   .k-rate-label { font-size: 20px; }
   /* reasons: the page scrolls between header and buttons, so the comment box is never covered */
-  .k-main:has(.k-reasons) { overflow-y: auto; margin: 0 -16px; padding: 8px 16px 12px; -webkit-overflow-scrolling: touch; }
+  .k-main:has(.k-reasons), .k-main:has(.k-topics) { overflow-y: auto; margin: 0 -16px; padding: 8px 16px 12px; -webkit-overflow-scrolling: touch; }
   .k-main:has(.k-reasons) .k-step > .row > span[aria-hidden="true"]:first-child,
   .k-main:has(.k-reasons) .k-step > .row > img:first-child { display: none; }
   .k-reasons { gap: 10px; }
@@ -649,4 +649,8 @@ body:has(tr.dragging) { cursor: grabbing; user-select: none; }
 }
 @media (max-width: 340px) {
   .k-home-buttons .k-cat-cta { display: none; }
+}
+@media (max-width: 640px) {
+  .k-topics { gap: 10px; }
+  .k-topic { height: 64px; font-size: 18px; border-radius: 18px; }
 }
