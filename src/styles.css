@@ -582,17 +582,30 @@ body:has(tr.dragging) { cursor: grabbing; user-select: none; }
   .card .row:has(> .swatch) { flex-wrap: wrap; }
 }
 
-/* direction filter: chips on tablets, a dropdown on phones */
+/* direction filter: chips on tablets, a bottom-sheet picker on phones */
 .k-dir-select { display: none; }
 @media (max-width: 640px) {
   .k-dir-chips { display: none !important; }
-  .k-dir-select { position: relative; display: flex; align-items: center; flex: none; height: 56px; border-radius: 18px; background: #fff; box-shadow: var(--shadow); }
-  .k-dir-select select { appearance: none; -webkit-appearance: none; width: 100%; height: 100%; border: 0; border-radius: 18px; background: transparent; padding: 0 48px 0 44px; font: inherit; font-size: 17px; font-weight: 700; color: var(--ink); }
-  .k-dir-select select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  .k-dir-dot { position: absolute; left: 18px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid; pointer-events: none; }
-  .k-dir-chev { position: absolute; right: 16px; transform: rotate(90deg); color: var(--muted); pointer-events: none; }
+  .kiosk .k-dir-select { display: flex; align-items: center; gap: 12px; flex: none; width: 100%; height: 56px; padding: 0 16px 0 18px; border-radius: 18px; background: #fff; box-shadow: var(--shadow); font: inherit; font-size: 17px; font-weight: 700; color: var(--ink); text-align: left; }
+  .k-dir-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .k-dir-count { min-width: 28px; height: 26px; padding: 0 8px; border-radius: 13px; display: grid; place-items: center; background: var(--tint); color: var(--accent); font-size: 14px; }
+  .k-dir-chev { transform: rotate(90deg); color: var(--muted); }
 }
+.k-dir-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; border: 2px solid; }
 
+/* bottom sheet */
+.k-sheet-overlay { position: fixed; inset: 0; z-index: 40; background: rgba(16, 49, 47, 0.42); }
+.k-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; display: flex; flex-direction: column; max-height: 82dvh; padding: 10px 12px calc(14px + env(safe-area-inset-bottom));
+  background: #fff; border-radius: 26px 26px 0 0; box-shadow: 0 -12px 40px rgba(16, 49, 47, 0.18); outline: none; font-family: inherit; color: var(--ink); }
+.k-sheet-handle { flex: none; width: 44px; height: 5px; margin: 2px auto 12px; border-radius: 3px; background: #CBD8D5; }
+.k-sheet-title { margin: 0 8px 10px; font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
+.k-sheet-list { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 2px; }
+.k-sheet-opt { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 0 12px 0 14px; border: 0; border-radius: 16px; background: transparent; font: inherit; font-size: 17px; font-weight: 700; color: var(--ink); text-align: left; }
+.k-sheet-opt:active { background: #F1F6F5; }
+.k-sheet-opt.on { background: var(--tint); color: var(--accent-dark, #015F29); }
+.k-sheet-label { flex: 1; min-width: 0; }
+.k-sheet-count { font-size: 14px; font-weight: 700; color: var(--muted); }
+.k-sheet-check { width: 22px; display: grid; place-items: center; color: var(--accent); }
 /* skeletons sized like the real phone layout */
 @media (max-width: 640px) {
   .kiosk[aria-busy] .sk-logo { width: 40px !important; height: 40px !important; }

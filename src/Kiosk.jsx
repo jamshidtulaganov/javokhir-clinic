@@ -3,6 +3,7 @@ import { call, isDemo } from "./api.js";
 import { copy, toUz } from "./i18n.js";
 import { Avatar, Icon, Logo, Star, StarMeter, STAR } from "./ui.jsx";
 import { useReveal } from "./motion.js";
+import DirPicker from "./DirPicker.jsx";
 
 const START = { step: "home", cat: null, person: null, topic: null, rating: 0, picked: [], comment: "", dir: "" };
 
@@ -219,17 +220,16 @@ export default function Kiosk() {
           <div className="k-step">
             <StepHead crumb={crumb} title={t.who[s.cat]} />
             {dirChips.length > 1 && (
-              /* phones: one dropdown instead of a long wall of chips */
-              <label className="k-dir-select">
-                <span className="k-dir-dot" style={{ background: s.dir ? dirs[s.dir]?.color : "transparent", borderColor: s.dir ? "transparent" : "#9AB0AC" }} aria-hidden="true" />
-                <select value={s.dir} aria-label={t.dirLabel} onChange={(e) => go({ dir: e.target.value })}>
-                  <option value="">{t.allDirsLong} ({people.length})</option>
-                  {dirChips.map((d) => (
-                    <option key={d.id} value={d.id}>{(lang === "ru" ? d.ru || d.uz : d.uz) + " (" + people.filter((p) => p.dir === d.id).length + ")"}</option>
-                  ))}
-                </select>
-                <Icon name="chevron" size={20} stroke={2.6} className="k-dir-chev" />
-              </label>
+              /* phones: a bottom-sheet picker instead of a long wall of chips */
+              <DirPicker
+                value={s.dir}
+                title={t.dirLabel}
+                onChange={(id) => go({ dir: id })}
+                options={[
+                  { id: "", label: t.allDirsLong, count: people.length },
+                  ...dirChips.map((d) => ({ id: d.id, label: lang === "ru" ? d.ru || d.uz : d.uz, color: d.color, count: people.filter((p) => p.dir === d.id).length })),
+                ]}
+              />
             )}
             {dirChips.length > 1 && (
               <div className="row wrap k-dir-chips" style={{ gap: 8 }}>
