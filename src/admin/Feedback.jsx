@@ -3,6 +3,12 @@ import { Avatar, Icon, Star } from "../ui.jsx";
 
 const FACES = ["Juda yomon", "Yomon", "O‘rtacha", "Yaxshi", "A’lo"];
 
+// average of rated reviews only (a review without a rating doesn't pull the average down)
+const average = (l) => {
+  const rated = l.filter((f) => f.rating > 0);
+  return rated.length ? (rated.reduce((a, f) => a + f.rating, 0) / rated.length).toFixed(1) : "—";
+};
+
 // The same three sections as the kiosk home buttons (and the three review sheets)
 const SECTIONS = [
   { id: "doctor", label: "Shifokorlar haqida", who: "Shifokor", icon: "stetho", tint: "var(--tint)", fg: "var(--accent)", sheet: "Отзывы о врачах" },
@@ -43,12 +49,12 @@ export default function Feedback({ data }) {
   const inTime = data.feedback.filter((f) => inPeriod(f.createdAt, period));
   const tabStat = (id) => {
     const l = inTime.filter((f) => f.category === id);
-    return { n: l.length, avg: l.length ? (l.reduce((a, f) => a + f.rating, 0) / l.length).toFixed(1) : "—" };
+    return { n: l.length, avg: average(l) };
   };
   const people = data.staff.filter((p) => p.type === cat);
   const list = inTime.filter((f) => f.category === cat && (!stars || f.rating === stars) && (!staffId || f.staffId === staffId));
   const pick = (id) => { setCat(id); setStaffId(""); setStars(0); setLimit(50); };
-  const avg = list.length ? (list.reduce((a, f) => a + f.rating, 0) / list.length).toFixed(1) : "—";
+  const avg = average(list);
 
   const csv = () => {
     const clinic = cat === "clinic";
@@ -67,7 +73,7 @@ export default function Feedback({ data }) {
     URL.revokeObjectURL(a.href);
   };
 
-  const look = (r) => (r >= 4 ? ["#E3F1E8", "#015F29", "#EEF6F1"] : r === 3 ? ["#FFF1D6", "#8A5A00", "#FBF5E8"] : ["#FDECEA", "#B42318", "#FBEFEE"]);
+  const look = (r) => (!r ? ["#EEF2F1", "#4C6663", "#F3F6F5"] : r >= 4 ? ["#E3F1E8", "#015F29", "#EEF6F1"] : r === 3 ? ["#FFF1D6", "#8A5A00", "#FBF5E8"] : ["#FDECEA", "#B42318", "#FBEFEE"]);
 
   return (
     <div className="page">
@@ -157,7 +163,7 @@ export default function Feedback({ data }) {
                       </div>
                     </div>
                   </th>
-                  <td className="c-rate"><span className="tag" style={{ background: l[0], color: l[1], fontSize: 14 }}><Star size={14} color="currentColor" />{f.rating} {FACES[f.rating - 1].toLowerCase()}</span></td>
+                  <td className="c-rate"><span className="tag" style={{ background: l[0], color: l[1], fontSize: 14 }}>{f.rating ? <><Star size={14} color="currentColor" />{f.rating} {FACES[f.rating - 1].toLowerCase()}</> : "Baho yo‘q"}</span></td>
                   <td className="c-reasons"><span className="row wrap" style={{ gap: 6 }}>{f.reasons.filter(Boolean).map((r, i) => <span key={i} className="reason-chip" style={{ background: l[2] }}>{r}</span>)}</span></td>
                   <td className="c-comment" style={{ fontSize: 14, lineHeight: 1.45, color: f.comment ? "var(--ink)" : "#6F8A86" }}>{f.comment || "Izoh yo‘q"}</td>
                 </tr>

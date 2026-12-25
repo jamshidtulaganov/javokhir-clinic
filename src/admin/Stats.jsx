@@ -10,7 +10,8 @@ const DAY = 86400000;
 export default function Stats({ data }) {
   const [period, setPeriod] = useState("30");
   const s = useMemo(() => {
-    const list = data.feedback.filter((f) => inPeriod(f.createdAt, period));
+    // statistics use rated reviews only
+    const list = data.feedback.filter((f) => f.rating > 0 && inPeriod(f.createdAt, period));
     const n = list.length;
     const avg = n ? list.reduce((a, f) => a + f.rating, 0) / n : 0;
     const happy = n ? list.filter((f) => f.rating >= 4).length / n : 0;

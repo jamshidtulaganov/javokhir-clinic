@@ -30,7 +30,13 @@ export default function Admin({ path }) {
 
   const load = useCallback(async () => {
     try {
-      setData(await call("getAdmin"));
+      const d = await call("getAdmin");
+      // a review edited by hand in the sheet may have an empty or invalid rating: keep it, but as 0 (= no rating)
+      d.feedback = (d.feedback || []).map((f) => {
+        const r = Math.round(Number(f.rating));
+        return { ...f, rating: r >= 1 && r <= 5 ? r : 0, reasons: Array.isArray(f.reasons) ? f.reasons : String(f.reasons || "").split(" | ").filter(Boolean) };
+      });
+      setData(d);
       setErr("");
     } catch (e) {
       if (e.code === "AUTH") logout();
